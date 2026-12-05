@@ -514,7 +514,10 @@ MOUNT = """([hass, config, open, popup, tag, zoom]) => {
 # Before a still: any animation left (one the reduced-motion rules do not cover) settled for good — a finite one at its
 # end, an endless one cancelled — then two frames drawn, so the screenshot shows that state.
 SETTLE = """() => {
-    const roots = [document, ...[...document.querySelectorAll("*")].flatMap((e) => e.shadowRoot || [])];
+    // The document and every shadow root, nested ones included: a root's getAnimations() lists those of ::before /
+    // ::after too, which Element.getAnimations() leaves out.
+    const roots = [document];
+    for (let i = 0; i < roots.length; i++) for (const e of roots[i].querySelectorAll("*")) if (e.shadowRoot) roots.push(e.shadowRoot);
     for (const a of roots.flatMap((r) => r.getAnimations())) {
         if (a.effect?.getComputedTiming().iterations === Infinity) a.cancel();
         else a.finish();
@@ -558,8 +561,11 @@ def animate(browser, shot, *, fps=20):
         for i in range(frames + hold):
             page.evaluate(
                 """async ([t, names]) => {
-                    // The card's animations live in its shadow root: document.getAnimations() does not list them.
-                    const roots = [document, ...[...document.querySelectorAll("*")].flatMap((e) => e.shadowRoot || [])];
+                    // The card's animations live in its shadow roots (nested ones included): document.getAnimations()
+                    // does not list them. A root's getAnimations() lists those of ::before / ::after too.
+                    const roots = [document];
+                    for (let i = 0; i < roots.length; i++)
+                        for (const e of roots[i].querySelectorAll("*")) if (e.shadowRoot) roots.push(e.shadowRoot);
                     const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
                     // Kept from frame to frame: a cancelled animation is no longer listed.
                     window.__vcRestore?.();
@@ -623,9 +629,16 @@ def main():
     with sync_playwright() as p:
         # Animations run on the main thread and every compositor stage runs before a frame is drawn: a GIF frame
         # stepped to a time then never shows a compositor's half-applied transform (a bar's edge a pixel off).
+        # --disable-partial-raster: a repaint redraws whole tiles, so anti-aliased edges no longer depend on the frames
+        # drawn before (with partial raster, only the changed area of a tile is redrawn over its old content).
         browser = p.chromium.launch(
             executable_path=os.environ.get("CHROMIUM_PATH") or None,
-            args=["--disable-threaded-animation", "--run-all-compositor-stages-before-draw", "--disable-gpu"],
+            args=[
+                "--disable-threaded-animation",
+                "--run-all-compositor-stages-before-draw",
+                "--disable-gpu",
+                "--disable-partial-raster",
+            ],
         )
         for shot in SHOTS:
             page, clip = open_card(browser, shot, still=True)
