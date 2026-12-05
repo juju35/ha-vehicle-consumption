@@ -551,9 +551,11 @@ def open_card(browser, shot, *, still=False):
 
 
 def animate(browser, shot, *, fps=20):
-    fps = shot.get("fps", fps)
     """Record one animation as a looping screenshots/<file>.gif (needs ffmpeg). Every animation is paused and stepped
-    frame by frame, so the GIF is identical whatever the machine's speed; the other animations are shown finished."""
+    frame by frame, so the GIF is identical whatever the machine's speed."""
+    # The animations outside the shot's names are settled as SETTLE does for the stills: a finite one shown finished,
+    # an endless one (the driving dot's pulse) cancelled — paused at a large time it would stay frozen mid-cycle.
+    fps = shot.get("fps", fps)
     page, clip = open_card(browser, shot)
     frames = round(fps * shot["seconds"])
     hold = fps if "vc-pulse" not in shot["names"] else 0
@@ -572,15 +574,20 @@ def animate(browser, shot, *, fps=20):
                     const anims = (window.__vcAnims ??= []);
                     for (const a of roots.flatMap((r) => r.getAnimations())) if (!anims.includes(a)) anims.push(a);
                     for (const a of anims) {
+                        const shown = names.includes(a.animationName);
+                        if (!shown && a.effect?.getComputedTiming().iterations === Infinity) {
+                            a.cancel();
+                            continue;
+                        }
                         a.pause();
-                        a.currentTime = names.includes(a.animationName) ? t : 100000;
+                        a.currentTime = shown ? t : 100000;
                     }
                     await frame();
                     // Each animated value copied as a plain style and the animation cancelled: the frame is painted as
                     // a still. Left animating, a paused transform could be rastered at another scale from one run to
                     // the next, and a growing bar's edge moved by a pixel.
                     // A ::before / ::after takes no inline style: its animation stays, paused at the frame's time.
-                    const baked = anims.filter((a) => a.effect?.target && !a.effect.pseudoElement);
+                    const baked = anims.filter((a) => a.playState !== "idle" && a.effect?.target && !a.effect.pseudoElement);
                     const fixed = [];
                     for (const a of baked) {
                         const el = a.effect.target;
