@@ -579,17 +579,18 @@ def animate(browser, shot, *, fps=20):
                     // Each animated value copied as a plain style and the animation cancelled: the frame is painted as
                     // a still. Left animating, a paused transform could be rastered at another scale from one run to
                     // the next, and a growing bar's edge moved by a pixel.
+                    // A ::before / ::after takes no inline style: its animation stays, paused at the frame's time.
+                    const baked = anims.filter((a) => a.effect?.target && !a.effect.pseudoElement);
                     const fixed = [];
-                    for (const a of anims) {
-                        const el = a.effect?.target;
-                        if (!el) continue;
+                    for (const a of baked) {
+                        const el = a.effect.target;
                         const props = new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)));
                         for (const skip of ["offset", "computedOffset", "easing", "composite"]) props.delete(skip);
                         const cs = getComputedStyle(el);
                         const css = (p) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
                         fixed.push([el, [...props].map((p) => [css(p), cs.getPropertyValue(css(p))])]);
                     }
-                    for (const a of anims) a.cancel();
+                    for (const a of baked) a.cancel();
                     for (const [el, values] of fixed) for (const [p, v] of values) el.style.setProperty(p, v);
                     await frame();
                     // Ready for the next frame: the animations back, the plain styles gone (an animation wins anyway).
