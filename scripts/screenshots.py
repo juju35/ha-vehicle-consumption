@@ -579,22 +579,43 @@ def animate(browser, shot, *, fps=20):
                     // Each animated value copied as a plain style and the animation cancelled: the frame is painted as
                     // a still. Left animating, a paused transform could be rastered at another scale from one run to
                     // the next, and a growing bar's edge moved by a pixel.
+                    // An animation on a pseudo-element (the driving pulse on .drive::after) targets its host element,
+                    // with effect.pseudoElement set: its values are read from the pseudo-element's computed style and
+                    // copied by a rule in the host's root, as an inline style cannot reach a pseudo-element.
                     const fixed = [];
                     for (const a of anims) {
                         const el = a.effect?.target;
                         if (!el) continue;
+                        const pseudo = a.effect.pseudoElement || null;
                         const props = new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)));
                         for (const skip of ["offset", "computedOffset", "easing", "composite"]) props.delete(skip);
-                        const cs = getComputedStyle(el);
+                        const cs = getComputedStyle(el, pseudo);
                         const css = (p) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-                        fixed.push([el, [...props].map((p) => [css(p), cs.getPropertyValue(css(p))])]);
+                        fixed.push([el, pseudo, [...props].map((p) => [css(p), cs.getPropertyValue(css(p))])]);
                     }
                     for (const a of anims) a.cancel();
-                    for (const [el, values] of fixed) for (const [p, v] of values) el.style.setProperty(p, v);
+                    const sheets = [];
+                    fixed.forEach(([el, pseudo, values], n) => {
+                        if (!pseudo) {
+                            for (const [p, v] of values) el.style.setProperty(p, v);
+                            return;
+                        }
+                        el.setAttribute("data-vc-frame", n);
+                        const sheet = document.createElement("style");
+                        const decls = values.map(([p, v]) => `${p}: ${v} !important;`).join(" ");
+                        sheet.textContent = `[data-vc-frame="${n}"]${pseudo} { ${decls} }`;
+                        const root = el.getRootNode();
+                        (root === document ? document.head : root).appendChild(sheet);
+                        sheets.push(sheet);
+                    });
                     await frame();
-                    // Ready for the next frame: the animations back, the plain styles gone (an animation wins anyway).
+                    // Ready for the next frame: the animations back, the plain styles and rules gone.
                     window.__vcRestore = () => {
-                        for (const [el, values] of fixed) for (const [p] of values) el.style.removeProperty(p);
+                        for (const [el, pseudo, values] of fixed) {
+                            if (pseudo) el.removeAttribute("data-vc-frame");
+                            else for (const [p] of values) el.style.removeProperty(p);
+                        }
+                        for (const sheet of sheets) sheet.remove();
                     };
                 }""",
                 [min(i, frames) * 1000 / fps, shot["names"]],
