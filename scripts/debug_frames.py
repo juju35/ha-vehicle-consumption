@@ -28,3 +28,16 @@ for shot in shots:
         print("HASH", f, png.name, hashlib.sha256(a.tobytes()).hexdigest()[:12], flush=True)
     for png in (pngs[0], pngs[len(pngs) // 2]):
         print("B64", f, png.name, base64.b64encode(png.read_bytes()).decode(), flush=True)
+import subprocess
+for shot in shots:
+    f = shot["file"]
+    fps = shot.get("fps", 20)
+    w = Image.open(base / "r0" / f / "f000.png").size[0] // 2
+    for k in range(6):
+        out = f"/tmp/{f}-{k}.gif"
+        extra = ["-threads", "1", "-filter_threads", "1"] if k >= 3 else []
+        subprocess.run([s.FFMPEG, "-y", "-loglevel", "error", *extra, "-framerate", str(fps), "-i", str(base / "r0" / f / "f%03d.png"), "-vf",
+            f"scale={w}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4", "-loop", "0", out], check=True)
+        print("GIF", f, k, hashlib.sha256(Path(out).read_bytes()).hexdigest()[:12], hashlib.sha256(s.pixels(out)).hexdigest()[:12], flush=True)
+for g in sorted(Path("screenshots").glob("*.gif")):
+    print("REPO", g.name, hashlib.sha256(s.pixels(g)).hexdigest()[:12], flush=True)

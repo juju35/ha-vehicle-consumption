@@ -91,6 +91,7 @@ jobs:
         run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Render screenshots
         run: |
+          for g in screenshots/*.gif; do echo "BEFORE $g $(ffmpeg -v error -i $g -f image2pipe -c:v pam -pix_fmt rgba - | sha256sum | cut -c1-12)"; done
           set -o pipefail
           grep -m1 'model name' /proc/cpuinfo; grep -m1 flags /proc/cpuinfo | grep -o 'avx512[a-z]*' | head -3
           export DEBUG_FRAMES=/tmp/frames
