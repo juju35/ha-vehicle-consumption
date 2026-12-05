@@ -98,6 +98,8 @@ jobs:
             echo "::error::screenshots failed: $(tail -c 1200 /tmp/screenshots.log | tr -d '\r' | tr '\n' ' ')"
             exit 1
           }
+      - name: Debug frames
+        run: pip install pillow numpy && python scripts/debug_frames.py
       - name: Commit refreshed screenshots
         if: steps.app-token.outputs.token != ''
         env:
