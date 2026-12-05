@@ -609,8 +609,6 @@ def animate(browser, shot, *, fps=20):
             )
             page.screenshot(path=f"{frame_dir}/f{i:03d}.png", clip=clip)
         page.close()
-        if os.environ.get("DEBUG_FRAMES") and shot["file"].split("-")[0] in ("chart", "driving"):
-            shutil.copytree(frame_dir, Path(os.environ["DEBUG_FRAMES"]) / shot["file"])
         out = f"{frame_dir}/out.gif"
         subprocess.run(
             [
