@@ -93,7 +93,7 @@ jobs:
         run: |
           for g in screenshots/*.gif; do echo "BEFORE $g $(ffmpeg -v error -i $g -f image2pipe -c:v pam -pix_fmt rgba - | sha256sum | cut -c1-12)"; done
           set -o pipefail
-          grep -m1 'model name' /proc/cpuinfo; grep -m1 flags /proc/cpuinfo | grep -o 'avx512[a-z]*' | head -3
+          grep -m1 'model name' /proc/cpuinfo; grep -m1 flags /proc/cpuinfo | grep -o 'avx512[a-z]*' | head -3 || true
           export DEBUG_FRAMES=/tmp/frames
           python scripts/screenshots.py 2>&1 | tee /tmp/screenshots.log || {
             echo "::error::screenshots failed: $(tail -c 1200 /tmp/screenshots.log | tr -d '\r' | tr '\n' ' ')"
