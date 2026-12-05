@@ -92,6 +92,8 @@ jobs:
       - name: Render screenshots
         run: |
           set -o pipefail
+          grep -m1 'model name' /proc/cpuinfo; grep -m1 flags /proc/cpuinfo | grep -o 'avx512[a-z]*' | head -3
+          export DEBUG_FRAMES=/tmp/frames
           python scripts/screenshots.py 2>&1 | tee /tmp/screenshots.log || {
             echo "::error::screenshots failed: $(tail -c 1200 /tmp/screenshots.log | tr -d '\r' | tr '\n' ' ')"
             exit 1
@@ -118,3 +120,9 @@ jobs:
         with:
           name: screenshots
           path: screenshots/
+      - name: Upload debug frames
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frames
+          path: /tmp/frames/
