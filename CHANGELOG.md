@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.6 - 2026-12-05
+
+### Fixes
+- README animations: the driving header GIFs no longer show the position dot's pulse halo frozen mid-cycle; they now match their still screenshots.
+- Screenshots are now reproducible (pseudo-element animations are frozen in the captures), and the Marketplace page hides the GitHub-only parts of the README.
+
 ## 1.10.5 - 2026-11-27
 
 ### Fixes
