@@ -59,3 +59,7 @@ with s.sync_playwright() as p:
                 print(f"DONE launch{launch} rep{rep} {f} differing_frames={bad}", flush=True)
                 k += 1
         browser.close()
+for f in names:
+    for png in sorted((Path("/tmp/frames") / f).glob("f*.png")):
+        a = load(png)
+        print("MAIN", f, png.name, hashlib.sha256(a.astype("uint8").tobytes()).hexdigest()[:12], "same_as_debug" if (ref[(f, png.name)] == a).all() else "DIFF_FROM_DEBUG", flush=True)
