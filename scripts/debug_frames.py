@@ -1,5 +1,7 @@
-"""Temporary debug: render the chart/driving GIF frames 3 times, report differing frames and regions."""
+"""Temporary debug: render the dark GIF frames many times, report frames that differ from the first render."""
+import base64
 import hashlib
+import io
 import os
 import sys
 from pathlib import Path
@@ -11,33 +13,49 @@ sys.path.insert(0, str(Path(__file__).parent))
 import screenshots as s  # noqa: E402
 
 base = Path("/tmp/dbg")
+names = ("chart-dark", "driving-dark")
+shots = [g for g in s.GIFS if g["file"] in names]
+ARGS = ["--disable-threaded-animation", "--run-all-compositor-stages-before-draw", "--disable-gpu", "--disable-partial-raster"]
+ref = {}
+
+
+def load(p):
+    return np.asarray(Image.open(p).convert("RGBA")).astype(int)
+
+
+def crop64(a, x0, x1, y0, y1):
+    buf = io.BytesIO()
+    Image.fromarray(a[y0:y1, x0:x1].astype("uint8")).save(buf, "PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+k = 0
 with s.sync_playwright() as p:
-    browser = p.chromium.launch(args=["--disable-threaded-animation", "--run-all-compositor-stages-before-draw", "--disable-gpu", "--disable-partial-raster"])
-    shots = [g for g in s.GIFS if g["file"] in ("chart-dark", "driving-dark", "driving")]
-    for rep in range(1):
-        os.environ["DEBUG_FRAMES"] = str(base / f"r{rep}")
-        for shot in shots:
-            s.animate(browser, shot)
-    browser.close()
-import base64
-for shot in shots:
-    f = shot["file"]
-    pngs = sorted((base / "r0" / f).glob("f*.png"))
-    for png in pngs:
-        a = np.asarray(Image.open(png).convert("RGBA"))
-        print("HASH", f, png.name, hashlib.sha256(a.tobytes()).hexdigest()[:12], flush=True)
-    for png in (pngs[0], pngs[len(pngs) // 2]):
-        print("B64", f, png.name, base64.b64encode(png.read_bytes()).decode(), flush=True)
-import subprocess
-for shot in shots:
-    f = shot["file"]
-    fps = shot.get("fps", 20)
-    w = Image.open(base / "r0" / f / "f000.png").size[0] // 2
-    for k in range(6):
-        out = f"/tmp/{f}-{k}.gif"
-        extra = ["-threads", "1", "-filter_threads", "1"] if k >= 3 else []
-        subprocess.run([s.FFMPEG, "-y", "-loglevel", "error", *extra, "-framerate", str(fps), "-i", str(base / "r0" / f / "f%03d.png"), "-vf",
-            f"scale={w}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4", "-loop", "0", out], check=True)
-        print("GIF", f, k, hashlib.sha256(Path(out).read_bytes()).hexdigest()[:12], hashlib.sha256(s.pixels(out)).hexdigest()[:12], flush=True)
-for g in sorted(Path("screenshots").glob("*.gif")):
-    print("REPO", g.name, hashlib.sha256(s.pixels(g)).hexdigest()[:12], flush=True)
+    for launch in range(4):
+        browser = p.chromium.launch(args=ARGS)
+        for rep in range(3):
+            for shot in shots:
+                d = base / f"k{k}"
+                os.environ["DEBUG_FRAMES"] = str(d)
+                s.animate(browser, shot)
+                f = shot["file"]
+                bad = 0
+                for png in sorted((d / f).glob("f*.png")):
+                    a = load(png)
+                    key = (f, png.name)
+                    if key not in ref:
+                        ref[key] = a
+                        continue
+                    diff = np.abs(ref[key] - a).max(axis=2)
+                    if diff.any():
+                        bad += 1
+                        ys, xs = np.nonzero(diff)
+                        print(f"DIFF launch{launch} rep{rep} {f} {png.name} n={len(xs)} max={diff.max()} x{xs.min()}-{xs.max()} y{ys.min()}-{ys.max()}", flush=True)
+                        if bad <= 2:
+                            x0, x1 = max(0, xs.min() - 30), xs.max() + 30
+                            y0, y1 = max(0, ys.min() - 30), ys.max() + 30
+                            print(f"CROPREF {f} {png.name} {x0} {y0} {crop64(ref[key], x0, x1, y0, y1)}", flush=True)
+                            print(f"CROPNEW {f} {png.name} {x0} {y0} {crop64(a, x0, x1, y0, y1)}", flush=True)
+                print(f"DONE launch{launch} rep{rep} {f} differing_frames={bad}", flush=True)
+                k += 1
+        browser.close()
