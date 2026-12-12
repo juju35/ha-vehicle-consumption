@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.7 - 2026-12-12
+
+### Fixes
+- Card translations: a card drawn while its language file was loading is redrawn in that language once it is in, even when it is not on the page then (masonry view, a view kept in cache, a cold start of the Home Assistant app), as is its visual editor. A language file that fails to load is fetched again a few times, and the language picked in Home Assistant is fetched at once, before the cards are drawn.
+- Card buttons: the refuel / charge popup's Cancel and Save are outlined on a see-through face as on the other ha-* cards; its Fuel / Charge tabs are grey text, the active one underlined, instead of filled pills.
+
 ## 1.10.6 - 2026-12-05
 
 ### Fixes

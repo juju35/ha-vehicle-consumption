@@ -1086,12 +1086,15 @@ export class VehicleConsumptionCard extends HTMLElement {
       .shead { display: flex; align-items: center; gap: 10px; }
       .shead .ic { --t: var(--primary-color); }
       .stitle { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--primary-text-color); }
-      .tabs { display: flex; gap: 4px; margin-top: 12px; padding: 3px; border-radius: 12px;
-              background: var(--secondary-background-color, rgba(128,128,128,.1)); }
+      /* Tabs (ha-* charter): grey text without an outline, the active one underlined in the accent colour. */
+      .tabs { display: flex; gap: 4px; margin-top: 12px; border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.2)); }
       .tab { all: unset; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
-             padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 500; color: var(--secondary-text-color); }
+             padding: 7px 12px 6px; font-size: 13px; font-weight: 500; color: var(--secondary-text-color);
+             border-bottom: 2px solid transparent; margin-bottom: -1px; }
       .tab ha-icon { --mdc-icon-size: 16px; }
-      .tab.on { background: color-mix(in srgb, var(--primary-color) 15%, transparent); color: color-mix(in srgb, var(--primary-color) 40%, var(--primary-text-color)); }
+      .tab:hover { color: var(--primary-text-color); }
+      .tab.on { color: var(--primary-text-color); border-bottom-color: var(--primary-color); }
+      .tab.on ha-icon { color: var(--primary-color); }
       .tab:focus-visible, .btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
       .fields { display: grid; gap: 10px; margin-top: 12px; }
       .field { display: flex; flex-direction: column; gap: 4px; }
@@ -1106,11 +1109,11 @@ export class VehicleConsumptionCard extends HTMLElement {
       .fbox em { font-style: normal; font-size: 12px; color: var(--secondary-text-color); }
       .err { margin-top: 10px; font-size: 12px; color: var(--error-color, #db4437); }
       .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-      .btn { all: unset; cursor: pointer; padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 500;
-             color: var(--primary-text-color); border: 1px solid var(--divider-color, rgba(127,127,127,.35)); }
-      .btn:hover { background: color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
+      /* No filled button (ha-* charter): outlined on a see-through face, the main action in the accent outline. */
+      .btn { all: unset; cursor: pointer; padding: 7px 16px; border-radius: 18px; font-size: 13px; font-weight: 500; background: transparent;
+             color: var(--primary-text-color); border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+      .btn:hover { background: color-mix(in srgb, var(--primary-color) 8%, transparent); border-color: color-mix(in srgb, var(--primary-color) 40%, transparent); }
       .btn.accent { color: color-mix(in srgb, var(--primary-color) 40%, var(--primary-text-color)); border-color: color-mix(in srgb, var(--primary-color) 60%, transparent); }
-      .btn.accent:hover { background: color-mix(in srgb, var(--primary-color) 10%, transparent); }
       .btn[disabled] { cursor: default; opacity: .45; background: none; }
 
       @keyframes vc-pulse { 0% { transform: scale(1); opacity: .7 } 100% { transform: scale(3); opacity: 0 } }

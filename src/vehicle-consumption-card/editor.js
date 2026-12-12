@@ -21,9 +21,6 @@ export class VehicleConsumptionCardEditor extends HTMLElement {
     if (!this._hass || !this._config) return;
     if (!this._form) {
       this._form = document.createElement('ha-form');
-      const t = (key) => vcT(vcLang(this._hass, this._config), key);
-      this._form.computeLabel = (s) => t(`ed_${s.name}`);
-      this._form.computeHelper = (s) => (VC_HELPERS.includes(s.name) ? t(`ed_${s.name}_helper`) : undefined);
       this._form.addEventListener('value-changed', (ev) => {
         const config = { ...ev.detail.value };
         // Options left at their default are not written to the YAML.
@@ -43,9 +40,14 @@ export class VehicleConsumptionCardEditor extends HTMLElement {
     if (c.entity && !vehicles.some((v) => v.value === c.entity)) {
       vehicles.push({ value: c.entity, label: vcVehicleName(this._hass.states?.[c.entity], c.entity) });
     }
-    const key = JSON.stringify(vehicles);
+    // The translated texts count too: once the language's translations have loaded after a first render in English,
+    // the schema (its option labels) and the label functions are set again.
+    const key = JSON.stringify([vehicles, vcT(lang, 'ed_title')]);
     if (this._deps && this._deps.config === c && this._deps.lang === lang && this._deps.key === key) return;
     this._deps = { config: c, lang, key };
+    const t = (k) => vcT(vcLang(this._hass, this._config), k);
+    this._form.computeLabel = (s) => t(`ed_${s.name}`);
+    this._form.computeHelper = (s) => (VC_HELPERS.includes(s.name) ? t(`ed_${s.name}_helper`) : undefined);
     this._form.data = { ...VC_DEFAULTS, ...c };
     this._form.schema = [
       { name: 'entity', selector: { select: { mode: 'dropdown', options: vehicles } } },
