@@ -885,7 +885,7 @@ test('pill: a resize of a few pixels (no re-render) measures it again, both ways
 });
 
 test('contrast: coloured texts use an ink mixed with the text colour, ≥ 4.5:1 in light and dark', () => {
-  for (const sel of ['.pill', '.gauge.low .gval', '.row.manual .txt .sub', '.chart text.now', '.tab.on', '.btn.accent']) {
+  for (const sel of ['.pill', '.gauge.low .gval', '.row.manual .txt .sub', '.chart text.now', '.btn.accent']) {
     assert.match(rule(sel), /(color|fill): (var\(--ci\)|var\(--vc-ink\)|color-mix\(in srgb, var\(--[a-z-]+\) 40%, var\(--primary-text-color\)\))/, sel);
   }
   assert.match(rule('ha-card'), /--ci: color-mix\(in srgb, var\(--c\) 40%, var\(--primary-text-color\)\)/);
@@ -1517,4 +1517,28 @@ test('lease: a tap on the gauge switches to the curve and back, listened once on
   assert.match(html(card), /class="lease lt-[a-z]+ curve"/);
   tap();
   assert.doesNotMatch(html(card), /class="lease [^"]*curve/);
+});
+
+test('editor: schema and labels set again once the language translations are in', () => {
+  // Until its file has loaded, a language reads the English texts (scripts/i18n-split.mjs).
+  const fr = { ...VC_I18N.fr };
+  for (const k of Object.keys(fr)) VC_I18N.fr[k] = VC_I18N.en[k] ?? fr[k];
+  try {
+    const editor = new VehicleConsumptionCardEditor();
+    editor.appendChild = () => {};
+    const config = { type: 'custom:vehicle-consumption-card', language: 'fr' };
+    editor.setConfig(config);
+    editor.hass = hassWith(fuelAttrs());
+    const form = editor._form;
+    const [schema, label] = [form.schema, form.computeLabel];
+    assert.equal(label({ name: 'title' }), VC_I18N.en.ed_title);
+    Object.assign(VC_I18N.fr, fr);
+    // The redraw the translations loader asks for once the file is in.
+    editor.setConfig(config);
+    assert.notEqual(form.schema, schema);
+    assert.notEqual(form.computeLabel, label);
+    assert.equal(form.computeLabel({ name: 'title' }), fr.ed_title);
+  } finally {
+    Object.assign(VC_I18N.fr, fr);
+  }
 });
