@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0 - 2026-12-13
+
+### Features
+- New icon, in the shared style of the ha-* integrations: a rounded tile in the colour of its family, a white pictogram that says what it does and a round badge for the detail (mdi:gauge + mdi:car).
+
 ## 1.10.7 - 2026-12-12
 
 ### Fixes
