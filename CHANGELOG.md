@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0 - 2026-12-22
+
+### Features
+- The illustrated header is redrawn, day and night: the mountains, a new car parked at the pump or plugged in at the charging station, blue on fuel, green electric, red for a plug-in hybrid.
+- The tracking stays as it was, drawn a little larger: the last seven months, the average, the last refuel or charge, the tank or battery on the pump's screen; the car still drives by while the vehicle is driving.
+- The picture fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.12.0 - 2026-12-22
 
 ### Features
