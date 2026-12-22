@@ -44,11 +44,18 @@ export function vcSceneSvg(s) {
   const panel = s.ev
     ? bolt(0, -31)
     : `<text class="vc-grade" y="-24.6">${vcEsc(s.grade)}</text>`;
-  const pump = `<g class="vc-pump" transform="translate(176 78)"><rect class="vc-body" x="-12" y="-52" width="24" height="52" rx="3"/><rect class="vc-screen" x="-9" y="-48" width="18" height="12" rx="1.5"/><text class="vc-cnt" y="-40">${vcEsc(s.screen)}</text><rect class="vc-panel" x="-8" y="-32" width="16" height="10" rx="1.5"/>${panel}<rect class="vc-foot" x="-14" y="-2" width="28" height="3" rx="1"/><path class="vc-hose" d="M12 -30 q10 0 10 10 v14"/><rect class="vc-nozzle" x="18" y="-8" width="8" height="5" rx="1"/>${s.hybrid ? '<g class="vc-plug" transform="translate(-12 -14)"><circle r="4.6"/><path d="M.3 -3.3l-2.4 3.6h1.8l-1.2 3 3.6 -4.2h-1.8l1.2 -2.4z"/></g>' : ''}</g>`;
+  const pump = `<g class="vc-pump" transform="translate(176 78)"><rect class="vc-body" x="-12" y="-52" width="24" height="52" rx="3"/><path d="M-10 -50h20M-9 -4H9" stroke="#fff" opacity=".5"/><rect class="vc-screen" x="-9" y="-48" width="18" height="12" rx="1.5"/><text class="vc-cnt" y="-40">${vcEsc(s.screen)}</text><rect class="vc-panel" x="-8" y="-32" width="16" height="10" rx="1.5"/>${panel}<rect class="vc-foot" x="-14" y="-2" width="28" height="3" rx="1"/><path class="vc-hose" d="M12 -30 q10 0 10 10 v14"/><rect class="vc-nozzle" x="18" y="-8" width="8" height="5" rx="1"/>${s.hybrid ? '<g class="vc-plug" transform="translate(-12 -14)"><circle r="4.6"/><path d="M.3 -3.3l-2.4 3.6h1.8l-1.2 3 3.6 -4.2h-1.8l1.2 -2.4z"/></g>' : ''}</g>`;
   // Driving: a car goes by on the road, behind the calculation and the pump.
   const car =
     s.level === 'drive'
-      ? `<g class="vc-car"><g transform="translate(60 80)"><path class="vc-carbody" d="M0 -5 Q1 -10 8 -11 L14 -15 H26 L33 -11 Q40 -10 40 -5 V-3.4 H0Z"/><path class="vc-carglass" d="M15 -14 H25 L30 -11 H11Z"/><circle class="vc-wheel" cx="9" cy="-3.4" r="3.4"/><circle class="vc-wheel" cx="31" cy="-3.4" r="3.4"/></g></g>`
+      ? `<g class="vc-car"><g transform="translate(60 78.6)"><path d="M0 -6 Q1 -11 8 -12 L14 -16 H26 L33 -12 Q40 -11 40 -6 V-2 H0Z" class="vc-carbody"/>
+        <path d="M15 -15 H25 L30 -12 H11Z" class="vc-carglass"/><circle cx="9" cy="-2" r="3.4" class="vc-wheel"/><circle cx="31" cy="-2" r="3.4" class="vc-wheel"/>
+        <g fill="#b9c9d6"><circle cx="9" cy="-2" r="1.7"/><circle cx="31" cy="-2" r="1.7"/></g><path d="M20 -15V-3 M12 -4H28 M16 -10H18 M25 -10H27" stroke="#22262b" stroke-width=".65" opacity=".45"/>
+        <path d="M1 -7H4" stroke="#fd897c" stroke-width="1.4"/>
+        <path d="M36 -7H39" stroke="#fff4cc" stroke-width="1.4"/>
+        <path d="M2 -9Q8 -11 14 -11H32L37 -9 M13 -5H27 M15 -14l-2 2 M16 -14l-2 2 M23 -14l-2 2" fill="none" stroke="#fff" stroke-width=".55" opacity=".62"/>
+        <path d="M11 -11L13 -7V-4 M30 -11L28 -7V-4 M1 -4H5 M35 -4H39 M5 -2a4 4 0 0 1 8 0 M27 -2a4 4 0 0 1 8 0" fill="none" stroke="#22262b" stroke-width=".55" opacity=".62"/>
+        <g stroke="#22262b" stroke-width=".4"><path d="M9 -3.7v3.4 M7.5 -2.9l3 1.8 M7.5 -1.1l3 -1.8 M31 -3.7v3.4 M29.5 -2.9l3 1.8 M29.5 -1.1l3 -1.8"/></g><path d="M28 -11h2" stroke="#22262b" stroke-linecap="round"/></g></g>`
       : '';
   const stars = '<g class="vc-stars"><circle cx="70" cy="8" r=".6"/><circle cx="84" cy="22" r=".5"/><circle cx="150" cy="5" r=".6"/><circle cx="196" cy="12" r=".5"/></g>';
   return `<svg class="vc-scene" viewBox="0 0 200 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">${stars}<g transform="translate(200 80) scale(1.08) translate(-200 -80)">${chart}${car}${calc}${pump}</g></svg>`;
