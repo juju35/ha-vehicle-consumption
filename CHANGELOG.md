@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.0 - 2026-12-22
+
+### Features
+- Add detail to the car illustration in the illustrated header.
+
 ## 1.11.0 - 2026-12-13
 
 ### Features
