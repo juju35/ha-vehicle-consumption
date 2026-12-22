@@ -1,5 +1,5 @@
 import { VC_ANIM_MS, VC_DASH, VC_DEFAULTS, VC_ICON, VC_KINDS, VC_LOW, VC_METRICS, VC_ROWS, vcDown, vcEsc, vcFinite, vcFormat, vcLang, vcMonthKeys, vcParse, vcPick, vcSections, vcT, vcTracks, vcUnits } from "./core.js";
-import { VC_BANNER_STYLE, VC_GRADE, vcIsNight, vcMorph, vcSceneSvg } from "./illustrated-header.js";
+import { VC_BANNER_STYLE, VC_GRADE, fitScene, vcIsNight, vcMorph, vcSceneSvg } from "./illustrated-header.js";
 
 export let vcUid = 0;
 
@@ -273,7 +273,7 @@ export class VehicleConsumptionCard extends HTMLElement {
     const shift = n ? `--vc-sr: ${28 * n - 7}px;` : '';
     return `<div class="${cls}" data-uid="${this._uid}"${shift ? ` style="${shift}"` : ''}>
           <div class="vc-road" aria-hidden="true"></div>
-          ${vcSceneSvg(scene)}
+          ${vcSceneSvg(scene, night)}
           <div class="head">
             <div class="badge"><ha-icon icon="${icon}"></ha-icon></div>
             <div class="htxt titles">
@@ -371,6 +371,8 @@ export class VehicleConsumptionCard extends HTMLElement {
       }
       if (cut || out) t.classList.replace('below', 'dotonly');
     }
+    // On a narrow card the picture is the pump alone: the text may cover more of it.
+    fitScene(this.shadowRoot, '.head :is(.tname, .hsub, .pill)', (this.clientWidth || 400) > 340 ? 0.32 : 0.6);
   }
 
   // The card's buttons and fields, listened once on the shadow root: the patched nodes are kept from one render to

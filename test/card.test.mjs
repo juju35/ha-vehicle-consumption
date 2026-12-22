@@ -1330,14 +1330,16 @@ test('illustration: fuel pump on a road, the tank on its screen, the months trac
   // The scene moves left of the header buttons (one: the add button) so the pump stays clear of them.
   assert.match(out, /<div class="banner lvl-ok k-fuel" data-uid="\d+" style="--vc-sr: 21px;">/);
   assert.match(out, /class="vc-road"/);
-  assert.match(out, /class="vc-cnt" y="-40">31.5L</);
-  assert.match(out, /class="vc-grade" y="-24.6">B7</);
-  assert.match(out, /class="vc-ctxt" y="3.2">41.2 L · €74.10</);
-  assert.match(out, /class="vc-unit" x="0" y="-.6">L\/100 km</);
+  assert.match(out, /class="vc-cnt" x="379" y="\d+">31.5L</);
+  assert.match(out, /class="vc-grade" x="379" y="45.5">B7</);
+  assert.match(out, /class="vc-ctxt" y="2.6">41.2 L · €74.10</);
+  assert.match(out, /class="vc-unit" x="306" y="13.5">L\/100 km</);
   // Seven months, the current one coloured, a month without data as a stub, the average dashed.
   assert.equal(out.match(/class="vc-(bar|stub)/g).length, 7);
   assert.equal(out.match(/vc-bar vc-now/g).length, 1);
   assert.match(out, /class="vc-avg"/);
+  // The car is parked at the pump.
+  assert.match(out, /class="vc-parked"/);
   assert.doesNotMatch(out, /class="vc-car"/);
   // Unique per instance.
   const other = makeCard();
@@ -1350,10 +1352,10 @@ test('illustration: electric shows the charging station, the battery and the las
   card.hass = hassWith(evAttrs());
   const out = html(card);
   assert.match(out, /class="banner lvl-ok k-ev"/);
-  assert.match(out, /class="vc-cnt" y="-40">72%</);
+  assert.match(out, /class="vc-cnt" x="379" y="\d+">72%</);
   assert.match(out, /class="vc-bolt"/);
   assert.doesNotMatch(out, /class="vc-grade"/);
-  assert.match(out, /class="vc-ctxt" y="3.2">30.5 kWh · €7.60</);
+  assert.match(out, /class="vc-ctxt" y="2.6">30.5 kWh · €7.60</);
 });
 
 test('illustration: the icon colour follows the state (driving, low, not set up), a car drives by while driving', () => {
@@ -1367,7 +1369,8 @@ test('illustration: the icon colour follows the state (driving, low, not set up)
   const none = makeCard();
   none.hass = hassWith(null);
   assert.match(html(none), /class="banner lvl-na/);
-  assert.match(html(none), /class="vc-cnt" y="-40">--</);
+  assert.match(html(none), /class="vc-cnt" x="379" y="\d+">--</);
+  assert.doesNotMatch(html(none), /class="vc-(car|parked)"/, 'no car when it is not available');
   // The badge takes the level colour, day and night.
   assert.match(rule('.badge'), /color: var\(--c\)/);
   assert.match(rule('.banner.night .badge'), /color: color-mix\(in srgb, var\(--c\) 72%, #fff\)/);
