@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.1 - 2026-12-27
+
+### Fixes
+- **Header**: the vehicle of the picture is a new, more detailed car, still green (electric), blue (fuel) or red (plug-in hybrid).
+
 ## 1.13.0 - 2026-12-22
 
 ### Features
