@@ -85,3 +85,14 @@ test("the paint: hex digits, with or without #, a number for YAML's sake; its sh
   assert.doesNotMatch(red, /#132846/, "the shade too");
   assert.match(red, /fill="#ffffff"/, "what is not paint stays");
 });
+
+test("the options: the car is `model` in the YAML, `car` for the picker; the other options stay", () => {
+  const picker = readFileSync(new URL("../src/vehicle-consumption-card/car-picker.js", import.meta.url), "utf8");
+  const line = (name) => picker.split("\n").find((l) => l.startsWith(`export const ${name} = `)).replace("export ", "");
+  const [carOf, withCar] = new Function(`${line("vcCarOf")}\n${line("vcWithCar")}\nreturn [vcCarOf, vcWithCar];`)();
+  const options = { title: "Car", car: "sensor.x", model: "renault-espace", paint: "#1e3f6d" };
+  assert.deepEqual(carOf(options), { car: "renault-espace", paint: "#1e3f6d" });
+  assert.deepEqual(carOf({ car: "sensor.x" }), {});
+  assert.deepEqual(withCar(options, { car: "tesla-model-3" }), { title: "Car", car: "sensor.x", model: "tesla-model-3" });
+  assert.deepEqual(withCar(options, {}), { title: "Car", car: "sensor.x" });
+});

@@ -302,8 +302,8 @@ SHOTS = [
     {"file": "card-ev", "theme": "light", "kind": "electric", "config": {}},
     {"file": "card-ev-dark", "theme": "dark", "kind": "electric", "config": {}},
     # The vehicle of the header from the catalogue.
-    {"file": "card-catalogue", "theme": "light", "kind": "fuel", "config": {"car": "renault-espace"}},
-    {"file": "card-catalogue-dark", "theme": "dark", "kind": "fuel", "config": {"car": "renault-espace"}},
+    {"file": "card-catalogue", "theme": "light", "kind": "fuel", "config": {"model": "renault-espace"}},
+    {"file": "card-catalogue-dark", "theme": "dark", "kind": "fuel", "config": {"model": "renault-espace"}},
     {"file": "card-hybrid", "theme": "light", "kind": "plugin_hybrid", "config": {"months": 12}},
     {"file": "card-hybrid-dark", "theme": "dark", "kind": "plugin_hybrid", "config": {"months": 12}},
     {
@@ -566,7 +566,7 @@ CARS_DRAWN = """async (expected) => {
 
 
 def wait_for_cars(page, config):
-    if config.get("car"):
+    if config.get("model"):
         page.evaluate(CARS_DRAWN, 1)
 
 

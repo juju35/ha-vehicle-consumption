@@ -335,7 +335,7 @@ entity: sensor.my_car_consumption
 | `show_title` | both | `true` | Show the title in the header (e.g. `false` under a section heading of your own) |
 | `illustration` | both | `true` | Illustrated header: a fuel pump (fuel, plug-in hybrid) or a charging station (electric) on a road, with the tracking beside it. `false` for the classic header |
 | `illustration_theme` | both | `auto` | Day or night picture: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
-| `car` | both | — | The vehicle of the header: a [car of the catalogue](#a-car-of-the-catalogue) |
+| `model` | both | — | The vehicle of the header: a [car of the catalogue](#a-car-of-the-catalogue) |
 | `paint` | both | the drawing's own | The paint of that car: a hex colour (`"#335688"`) |
 | `chart` | both | `true` | Monthly bar chart |
 | `chart_metric` | both | `consumption` | What the chart shows: `consumption`, `distance`, `cost` or `co2` (kg) |
@@ -364,7 +364,7 @@ The vehicle of the header can be yours: one of the 456 cars of [juju35/vehicle-i
 ```yaml
 type: custom:vehicle-consumption-card
 entity: sensor.my_car_consumption
-car: renault-espace
+model: renault-espace
 paint: "#335688"            # optional: the drawing's own paint by default
 ```
 
@@ -420,7 +420,7 @@ The card animates in these places, and stays still with `prefers-reduced-motion`
 | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-fuel.png" alt="fuel" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-ev.png" alt="electric" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-fuel-dark.png" alt="fuel dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-ev-dark.png" alt="electric dark" width="400"> |
 
-**A car of the catalogue** (`car`):
+**A car of the catalogue** (`model`):
 
 | Light | Dark |
 |---|---|
