@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -300,6 +301,9 @@ SHOTS = [
     {"file": "card-fuel-dark", "theme": "dark", "kind": "fuel", "config": {}},
     {"file": "card-ev", "theme": "light", "kind": "electric", "config": {}},
     {"file": "card-ev-dark", "theme": "dark", "kind": "electric", "config": {}},
+    # The vehicle of the header from the catalogue.
+    {"file": "card-catalogue", "theme": "light", "kind": "fuel", "config": {"car": "renault-espace"}},
+    {"file": "card-catalogue-dark", "theme": "dark", "kind": "fuel", "config": {"car": "renault-espace"}},
     {"file": "card-hybrid", "theme": "light", "kind": "plugin_hybrid", "config": {"months": 12}},
     {"file": "card-hybrid-dark", "theme": "dark", "kind": "plugin_hybrid", "config": {"months": 12}},
     {
@@ -526,6 +530,17 @@ SETTLE = """() => {
 }"""
 
 
+# The cars of the catalogue (juju35/vehicle-images), from a fixed release: a later one must not change the captures.
+CATALOGUE = "https://cdn.jsdelivr.net/gh/juju35/vehicle-images@1/"
+
+
+def serve_catalogue(route):
+    url = route.request.url.replace("@1/", "@1.0.1/")
+    with urllib.request.urlopen(url, timeout=30) as answer:  # noqa: S310 - a fixed https address
+        body = answer.read()
+    route.fulfill(body=body, content_type="image/svg+xml", headers={"Access-Control-Allow-Origin": "*"})
+
+
 def open_card(browser, shot, *, still=False):
     # A still renders with reduced motion: the card then draws no animation at all (its own reduced-motion rules), so
     # nothing can be caught mid-way — a re-render started by the resize observer restarted the header bars after they
@@ -534,6 +549,7 @@ def open_card(browser, shot, *, still=False):
         device_scale_factor=2, viewport={"width": 1000, "height": 1600}, reduced_motion="reduce" if still else None
     )
     page.on("pageerror", lambda err, name=shot["file"]: print(f"{name}: page error: {err}"))
+    page.route(f"{CATALOGUE}**", serve_catalogue)
     page.clock.set_fixed_time(NOW)
     width = shot.get("width", WIDTH)
     page.set_content(page_html(shot.get("theme", "light"), width))

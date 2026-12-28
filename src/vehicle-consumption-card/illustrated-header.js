@@ -4,6 +4,7 @@
 // the tank / battery, and the tracking: the last months' consumption (bars, the current month coloured, the average dashed)
 // and the last refuel or charge worked out (amount and cost). No ids in the picture: several cards on one page cannot clash
 // (`uid` still tells the instances apart, for the tests and the styles).
+import { vcCarImage } from "./catalogue.js";
 import { vcEsc, vcFinite } from "./core.js";
 
 export const VC_GRADE = { petrol: 'E10', diesel: 'B7', lpg: 'LPG', e85: 'E85' };
@@ -111,11 +112,12 @@ const vcCityCar = (x, y, w, { paint, night } = {}) => {
 
 // The vehicle, from its rear bumper at (0, 0): green (electric), blue (fuel) or red (plug-in hybrid).
 const VC_PAINTS = { ev: undefined, fuel: "#3079b7", hybrid: "#c54b3d" };
-const vcVehicle = (kind, night) =>
-  `<ellipse cx="52" cy="0" rx="54" ry="2.4" fill="#000" opacity=".28"/>${vcCityCar(-1, 0, 108, { paint: VC_PAINTS[kind], night })}`;
+const vcVehicle = (kind, night, own) =>
+  `<ellipse cx="52" cy="0" rx="54" ry="2.4" fill="#000" opacity=".28"/>${vcCarImage({ ...own, night }, 53, 0, 119) ?? vcCityCar(-1, 0, 108, { paint: VC_PAINTS[kind], night })}`;
 
+// `own` = { car, paint, redraw }: a car of the catalogue instead of the one drawn here.
 // The scene: `s` = { ev, hybrid, bars: [number|null] (oldest first), avg, unit, calc, screen, grade, level }.
-export function vcSceneSvg(s, night) {
+export function vcSceneSvg(s, night, own) {
   const k = (day, dark) => (night ? dark : day);
   const vals = s.bars.filter((v) => v != null);
   // The range holds the average too, so its dashed line sits among the bars.
@@ -150,7 +152,7 @@ export function vcSceneSvg(s, night) {
   const car =
     s.level === 'na'
       ? ''
-      : `<g class="${drive ? 'vc-car' : 'vc-parked'}">${drive ? `<path d="M212 60h-14M208 68h-20M212 76h-12" stroke="${k("#fff", "#c9d6f0")}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>` : ''}<g transform="translate(217 84.5) scale(.88)">${vcVehicle(kind, night)}</g></g>`;
+      : `<g class="${drive ? 'vc-car' : 'vc-parked'}">${drive ? `<path d="M212 60h-14M208 68h-20M212 76h-12" stroke="${k("#fff", "#c9d6f0")}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>` : ''}<g transform="translate(217 84.5) scale(.88)">${vcVehicle(kind, night, own)}</g></g>`;
   const lead = s.ev ? (drive || s.level === 'na' ? `<path class="vc-hose" d="M396 52q8 12 1 24" fill="none"/>` : `<path class="vc-hose" d="M364 60Q340 92 309 72" fill="none"/><circle cx="307" cy="71" r="2.6" fill="#7ff0a8"/>`) : '';
   return `<svg class="vc-scene" viewBox="200 0 230 90" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
     ${night ? '<g fill="#fff" opacity=".8"><circle cx="208" cy="22" r=".7"/><circle cx="222" cy="6" r=".6"/><circle cx="292" cy="6" r=".7"/><circle cx="412" cy="8" r=".6"/><circle cx="424" cy="24" r=".7"/></g>' : ''}${night ? `<circle cx="238" cy="16" r="19.5" fill="${k("#ffdf70", "#dfe8ff")}" opacity="${k("0.26", "0.14")}"/><circle cx="238" cy="16" r="6.5" fill="#f1ecd2"/><g fill="#d6cfae" opacity=".8"><circle cx="236" cy="14.5" r="1.56"/><circle cx="240.2" cy="17.4" r="1.95"/><circle cx="237.4" cy="19.4" r="0.97"/></g>` : `<circle cx="238" cy="16" r="22.5" fill="${k("#ffdf70", "#dfe8ff")}" opacity="${k("0.26", "0.14")}"/><circle cx="238" cy="16" r="7.5" fill="#ffb400"/>`}<g transform="translate(268 18) scale(0.75)"><g fill="${k("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${k("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${k("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g><g transform="translate(372 13) scale(0.6)"><g fill="${k("#e7f0f9", "#485c7e")}"><circle cx="-17" cy="0" r="7.5"/><circle cx="-8" cy="-7" r="9.5"/><circle cx="5" cy="-10" r="12"/><circle cx="17" cy="-3" r="9"/><circle cx="25" cy="2" r="5.6"/><rect x="-25" y="-2" width="56" height="9.6" rx="4.8"/></g><path d="M-15 -6a9 9 0 0 1 9 -7M-1 -17a11 11 0 0 1 9 -2.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="${k("1", "0.22")}"/><path d="M-7 3a7 7 0 0 1 9 -5M9 4a8 8 0 0 1 9 -6" stroke="${k("#b7cfe6", "#2c3c5b")}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".75"/></g><path d="M200 62L246 26L270 46L304 14L344 50L372 28L430 60V80H200Z" fill="${k("#a9bfd6", "#2b3f5e")}"/><path d="M304 14L292 25l7 3l5 -4l6 5l5 -4ZM246 26l-7 6l6 1l4 -2l5 2Z" fill="${k("#fff", "#aebcd0")}"/><path d="M200 59Q230 57 250 60T430 52V80H200Z" fill="${k("#a5d98a", "#23503f")}"/><g transform="translate(224 72) scale(0.62)"><path d="M0 -40L9 -24H5L12 -14H7L14 -4H-14L-7 -14H-12L-5 -24H-9Z" fill="${k("#4f9d62", "#2a5a48")}"/><path d="M0 -40L9 -24H5L12 -14H7L14 -4H0Z" fill="${k("#357a4b", "#1f4637")}"/></g><g transform="translate(236 72) scale(0.75)"><path d="M0 -40L9 -24H5L12 -14H7L14 -4H-14L-7 -14H-12L-5 -24H-9Z" fill="${k("#4f9d62", "#2a5a48")}"/><path d="M0 -40L9 -24H5L12 -14H7L14 -4H0Z" fill="${k("#357a4b", "#1f4637")}"/></g><g transform="translate(350 72) scale(0.6)"><path d="M0 -40L9 -24H5L12 -14H7L14 -4H-14L-7 -14H-12L-5 -24H-9Z" fill="${k("#4f9d62", "#2a5a48")}"/><path d="M0 -40L9 -24H5L12 -14H7L14 -4H0Z" fill="${k("#357a4b", "#1f4637")}"/></g><g transform="translate(362 72) scale(0.75)"><path d="M0 -40L9 -24H5L12 -14H7L14 -4H-14L-7 -14H-12L-5 -24H-9Z" fill="${k("#4f9d62", "#2a5a48")}"/><path d="M0 -40L9 -24H5L12 -14H7L14 -4H0Z" fill="${k("#357a4b", "#1f4637")}"/></g><path d="M336 58Q316 62 330 66T300 80H344Q352 72 344 67T340 58Z" fill="${k("#8b949e", "#4a525c")}"/><path d="M337 60Q325 63 336 67T322 79" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
