@@ -541,6 +541,35 @@ def serve_catalogue(route):
     route.fulfill(body=body, content_type="image/svg+xml", headers={"Access-Control-Allow-Origin": "*"})
 
 
+# Waits for the car of the catalogue: in the scene, then loaded. It comes from the network, no fixed delay is enough.
+# A car that never comes stops the script: never a capture without it.
+CARS_DRAWN = """async (expected) => {
+  const cars = () => {
+    const found = [];
+    const walk = (root) => {
+      for (const el of root.querySelectorAll("*")) {
+        if (el.localName === "image" && /vehicle-images@|^blob:/.test(el.getAttribute("href"))) found.push(el);
+        if (el.shadowRoot) walk(el.shadowRoot);
+      }
+    };
+    walk(document);
+    return found;
+  };
+  // Counted in frames, about 20 s: the scripts can freeze the page's clock.
+  for (let frame = 0; cars().length < expected; frame += 1) {
+    if (frame > 1200) throw new Error(`${cars().length} of ${expected} cars of the catalogue drawn`);
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  await Promise.all(cars().map((el) => el.decode()));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+}"""
+
+
+def wait_for_cars(page, config):
+    if config.get("car"):
+        page.evaluate(CARS_DRAWN, 1)
+
+
 def open_card(browser, shot, *, still=False):
     # A still renders with reduced motion: the card then draws no animation at all (its own reduced-motion rules), so
     # nothing can be caught mid-way — a re-render started by the resize observer restarted the header bars after they
@@ -561,6 +590,7 @@ def open_card(browser, shot, *, still=False):
     tag = shot.get("tag", "vehicle-consumption-card")
     page.evaluate(MOUNT, [hass, shot["config"], shot.get("open"), shot.get("popup"), tag, shot.get("zoom")])
     page.wait_for_timeout(400)
+    wait_for_cars(page, shot["config"])
     box = page.locator("#root").bounding_box()
     clip = {"x": 0, "y": 0, "width": width + 32, "height": int(box["height"] + 0.999) + 32}
     return page, clip
