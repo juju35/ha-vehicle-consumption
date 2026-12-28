@@ -6,6 +6,7 @@
 [![Validate](https://github.com/juju35/ha-vehicle-consumption/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-vehicle-consumption/actions/workflows/validate.yml)
 [![Lint](https://github.com/juju35/ha-vehicle-consumption/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-vehicle-consumption/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-vehicle-consumption)](https://github.com/juju35/ha-vehicle-consumption/releases/latest)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/juju35/vehicle-images/badge)](https://www.jsdelivr.com/package/gh/juju35/vehicle-images)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-vehicle-consumption/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 <!-- ha-marketplace:exclude-end -->
@@ -334,6 +335,8 @@ entity: sensor.my_car_consumption
 | `show_title` | both | `true` | Show the title in the header (e.g. `false` under a section heading of your own) |
 | `illustration` | both | `true` | Illustrated header: a fuel pump (fuel, plug-in hybrid) or a charging station (electric) on a road, with the tracking beside it. `false` for the classic header |
 | `illustration_theme` | both | `auto` | Day or night picture: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
+| `car` | both | — | The vehicle of the header: a [car of the catalogue](#a-car-of-the-catalogue) |
+| `paint` | both | the drawing's own | The paint of that car: a hex colour (`"#335688"`) |
 | `chart` | both | `true` | Monthly bar chart |
 | `chart_metric` | both | `consumption` | What the chart shows: `consumption`, `distance`, `cost` or `co2` (kg) |
 | `months` | both | `6` | Number of months in the chart (3–12) |
@@ -351,6 +354,21 @@ The header is an illustration 90 px high, over a road strip: the title with the 
 The round icon in the header (a fuel pump, or a charging station for an electric vehicle) is coloured by the state of the vehicle: the primary colour when all is well, green while driving, orange when the fuel or battery is low, grey when the vehicle is not available. With `illustration: false`, the classic header keeps its gauge badge in the same colours.
 
 The **+** button opens a popup at the top of the card to log a refuel (litres) or a charge (kWh), its total cost and, optionally, the odometer. The popup is modal: Tab stays inside it, Escape closes it and the focus goes back to the **+** button. The sections fold and unfold with a tap, and fold back on their own when you tap elsewhere.
+
+#### A car of the catalogue
+
+The vehicle of the header can be yours: one of the 456 cars of [juju35/vehicle-images](https://github.com/juju35/vehicle-images), in a factory paint or any other colour.
+
+[Browse the catalogue](https://juju35.github.io/vehicle-images/) for its id and its paints, or [ask for a missing model](https://github.com/juju35/vehicle-images/issues/new?template=model_request.yml). The visual editor has it under the options, with a search, the brands and the paints.
+
+```yaml
+type: custom:vehicle-consumption-card
+entity: sensor.my_car_consumption
+car: renault-espace
+paint: "#335688"            # optional: the drawing's own paint by default
+```
+
+The drawings are served by [jsDelivr](https://www.jsdelivr.com): the card loads the one it shows, the browser then keeps it. Without internet access the card draws its own car instead. A card without a chosen car never contacts jsDelivr.
 
 #### Mini card
 
@@ -401,6 +419,12 @@ The card animates in these places, and stays still with `prefers-reduced-motion`
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-fuel.png" alt="fuel" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-ev.png" alt="electric" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-fuel-dark.png" alt="fuel dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-ev-dark.png" alt="electric dark" width="400"> |
+
+**A car of the catalogue** (`car`):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-catalogue.png" alt="A car of the catalogue in the header" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/screenshots/card-catalogue-dark.png" alt="A car of the catalogue in the header, dark" width="400"> |
 
 | Plug-in hybrid | Add a refuel |
 |---|---|

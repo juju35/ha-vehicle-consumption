@@ -1,6 +1,7 @@
 // ── Editor ───────────────────────────────────────────────────────────────────
 import { pickerDefine } from "./card-picker.js";
 import { VC_DEFAULTS, VC_METRICS, VEHICLE_CONSUMPTION_CARD_VERSION, vcLang, vcT, vcVehicleName, vcVehicles } from "./core.js";
+import { vcCarOf, vcPickers, vcWithCar } from "./car-picker.js";
 import { VehicleConsumptionCard } from "./card.js";
 import { VehicleConsumptionMiniCard } from "./mini-card.js";
 
@@ -34,6 +35,9 @@ export class VehicleConsumptionCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     const c = this._config;
     const lang = vcLang(this._hass, c);
+    // The car of the illustrated header.
+    const cars = c.illustration === false ? [] : [{ value: vcCarOf(c), write: (value) => vcWithCar(c, value) }];
+    vcPickers(this, cars, (k, vars) => vcT(lang, k, vars), lang);
     // Reassigning the schema at every Home Assistant update would re-render ha-form while the user is typing.
     // The vehicles found, plus a configured sensor that is not (yet) among them, so the choice is never lost.
     const vehicles = vcVehicles(this._hass).map((v) => ({ value: v.entity, label: v.name }));

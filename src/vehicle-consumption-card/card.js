@@ -1,4 +1,6 @@
 import { VC_ANIM_MS, VC_DASH, VC_DEFAULTS, VC_ICON, VC_KINDS, VC_LOW, VC_METRICS, VC_ROWS, vcDown, vcEsc, vcFinite, vcFormat, vcLang, vcMonthKeys, vcParse, vcPick, vcSections, vcT, vcTracks, vcUnits } from "./core.js";
+import { vcCarOf } from "./car-picker.js";
+import { vcWatchCars } from "./catalogue.js";
 import { VC_BANNER_STYLE, VC_GRADE, fitScene, vcIsNight, vcMorph, vcSceneSvg } from "./illustrated-header.js";
 
 export let vcUid = 0;
@@ -42,7 +44,15 @@ export class VehicleConsumptionCard extends HTMLElement {
     this._config = { ...VC_DEFAULTS, ...config };
     // show_title: the header's title, hidden by the stylesheet (the driving chip stays)
     this.toggleAttribute?.('hide-title', config.show_title === false);
-    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) {
+      this.attachShadow({ mode: 'open' });
+      // A drawing of the catalogue that was awaited is there (the same function every time: drawn again once).
+      this._redraw = () => {
+        this._sig = null;
+        this._render();
+      };
+      vcWatchCars(this.shadowRoot, this._redraw);
+    }
     this._sig = null;
     this._render();
   }
@@ -273,7 +283,7 @@ export class VehicleConsumptionCard extends HTMLElement {
     const shift = n ? `--vc-sr: ${28 * n - 7}px;` : '';
     return `<div class="${cls}" data-uid="${this._uid}"${shift ? ` style="${shift}"` : ''}>
           <div class="vc-road" aria-hidden="true"></div>
-          ${vcSceneSvg(scene, night)}
+          ${vcSceneSvg(scene, night, { ...vcCarOf(this._config), redraw: this._redraw })}
           <div class="head">
             <div class="badge"><ha-icon icon="${icon}"></ha-icon></div>
             <div class="htxt titles">

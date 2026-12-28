@@ -3,7 +3,9 @@
 import "./card-picker.js";
 import "./i18n/strings.js";
 import "./core.js";
+import "./catalogue.js";
 import "./illustrated-header.js";
+import "./car-picker.js";
 import "./card.js";
 import "./mini-card.js";
 import "./editor.js";
