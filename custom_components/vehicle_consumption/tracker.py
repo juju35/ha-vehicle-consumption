@@ -84,7 +84,7 @@ from .const import (
     UNITS_IMPERIAL,
     UNITS_METRIC,
 )
-from .fuel_price import PriceHistory, async_from_carburants_france, async_fuel_price_entity, async_price_history
+from .fuel_price import PriceHistory, async_fuel_price_entity, async_knows_fuel, async_price_history
 from .lease import Lease, to_miles
 
 _LOGGER = logging.getLogger(__name__)
@@ -411,7 +411,7 @@ class ConsumptionTracker:
 
         self.tracks_fuel = CONF_FUEL_QUANTITY in self.sensors or CONF_FUEL_LEVEL in self.sensors
         self.tracks_energy = CONF_BATTERY_ENERGY in self.sensors or CONF_BATTERY_LEVEL in self.sensors
-        # The sensor picked, or the one of the vehicle's fuel (Carburants France); an electric car has none to look for.
+        # The sensor picked, or the one of the vehicle's fuel (fuel_price.py); an electric car has none to look for.
         self._picked_price_entity: str | None = options.get(CONF_FUEL_PRICE_ENTITY) or None
         self.fuel_price_entity = self._picked_price_entity
         if self.tracks_fuel:
@@ -1018,7 +1018,7 @@ class ConsumptionTracker:
         if (
             entity_id is None
             or "recorder" not in self.hass.config.components
-            or not async_from_carburants_france(self.hass, entity_id)
+            or not async_knows_fuel(self.hass, entity_id)
         ):
             return False
         chosen = self._priced_type == DEFAULT_FUEL_TYPE != self.fuel_type

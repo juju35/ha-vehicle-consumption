@@ -54,7 +54,7 @@
           "fuel_price": "Cena po litru, koristi se kada nema senzora cene ili kada je nedostupan.",
           "electricity_price_entity": "Cena po kWh vaše tarife.",
           "electricity_price": "Cena po kWh, koristi se kada nema senzora cene ili kada je nedostupan.",
-          "fuel_type": "Daje CO₂ svakog sagorelog litra: benzin 2,31 kg, dizel 2,68 kg, TNG 1,66 kg, E85 1,61 kg. Bira i cenu ovog goriva iz integracije Carburants France, ako je instalirana.",
+          "fuel_type": "Daje CO₂ svakog sagorelog litra: benzin 2,31 kg, dizel 2,68 kg, TNG 1,66 kg, E85 1,61 kg. Bira i cenu ovog goriva iz integracije Carburants France ili Tankerkönig, ako je instalirana.",
           "co2_electricity": "Grama CO₂ po napunjenom kWh; 55 za francusku mrežu, oko 380 za nemačku.",
           "units": "Merne jedinice vrednosti na kartici i razdaljina i zapremina vožnje i meseca. Senzori potrošnje, troška i CO₂ po razdaljini zadržavaju metričku jedinicu (njihova statistika ostaje ispravna) i imperijalnu vrednost daju u atributima. Zapremina rezervoara, fiksna cena goriva i prag točenja unose se u prikazanim jedinicama."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "Vožnja se završava kada se kilometraža ne promeni tokom ovog vremena.",
           "refuel_threshold": "Porast goriva od najmanje ove vrednosti je točenje goriva; manji porast se zanemaruje.",
           "charge_threshold": "Porast baterije od najmanje ove vrednosti je punjenje; manji porast se zanemaruje.",
-          "fuel_type": "Daje CO₂ svakog sagorelog litra: benzin 2,31 kg, dizel 2,68 kg, TNG 1,66 kg, E85 1,61 kg. Bira i cenu ovog goriva iz integracije Carburants France, ako je instalirana.",
+          "fuel_type": "Daje CO₂ svakog sagorelog litra: benzin 2,31 kg, dizel 2,68 kg, TNG 1,66 kg, E85 1,61 kg. Bira i cenu ovog goriva iz integracije Carburants France ili Tankerkönig, ako je instalirana.",
           "co2_electricity": "Grama CO₂ po napunjenom kWh; 55 za francusku mrežu, oko 380 za nemačku.",
           "units": "Merne jedinice vrednosti na kartici i razdaljina i zapremina vožnje i meseca. Senzori potrošnje, troška i CO₂ po razdaljini zadržavaju metričku jedinicu (njihova statistika ostaje ispravna) i imperijalnu vrednost daju u atributima. Zapremina rezervoara, fiksna cena goriva i prag točenja unose se u prikazanim jedinicama."
         }

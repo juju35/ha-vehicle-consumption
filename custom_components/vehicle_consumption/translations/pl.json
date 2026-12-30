@@ -54,7 +54,7 @@
           "fuel_price": "Cena za litr, używana, gdy nie ma sensora ceny lub jest on niedostępny.",
           "electricity_price_entity": "Cena za kWh w Twojej taryfie.",
           "electricity_price": "Cena za kWh, używana, gdy nie ma sensora ceny lub jest on niedostępny.",
-          "fuel_type": "Określa CO₂ każdego spalonego litra: benzyna 2,31 kg, diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Wybiera też cenę tego paliwa z Carburants France, jeśli jest zainstalowana.",
+          "fuel_type": "Określa CO₂ każdego spalonego litra: benzyna 2,31 kg, diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Wybiera też cenę tego paliwa z Carburants France lub Tankerkönig, jeśli jest zainstalowana.",
           "co2_electricity": "Gramy CO₂ na naładowaną kWh; 55 dla sieci francuskiej, około 380 dla niemieckiej.",
           "units": "Jednostki wartości na karcie oraz odległości i objętości podróży i miesiąca. Czujniki zużycia, kosztu i CO₂ na odległość zachowują jednostkę metryczną (ich statystyki pozostają prawidłowe) i podają wartość imperialną w atrybutach. Pojemność zbiornika, stałą cenę paliwa i próg tankowania wpisuje się w pokazanych jednostkach."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "Trasa kończy się, gdy licznik przebiegu nie zmienia się przez ten czas.",
           "refuel_threshold": "Wzrost ilości paliwa o co najmniej tę wartość to tankowanie; mniejsze wzrosty są ignorowane.",
           "charge_threshold": "Wzrost naładowania akumulatora o co najmniej tę wartość to ładowanie; mniejsze wzrosty są ignorowane.",
-          "fuel_type": "Określa CO₂ każdego spalonego litra: benzyna 2,31 kg, diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Wybiera też cenę tego paliwa z Carburants France, jeśli jest zainstalowana.",
+          "fuel_type": "Określa CO₂ każdego spalonego litra: benzyna 2,31 kg, diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Wybiera też cenę tego paliwa z Carburants France lub Tankerkönig, jeśli jest zainstalowana.",
           "co2_electricity": "Gramy CO₂ na naładowaną kWh; 55 dla sieci francuskiej, około 380 dla niemieckiej.",
           "units": "Jednostki wartości na karcie oraz odległości i objętości podróży i miesiąca. Czujniki zużycia, kosztu i CO₂ na odległość zachowują jednostkę metryczną (ich statystyki pozostają prawidłowe) i podają wartość imperialną w atrybutach. Pojemność zbiornika, stałą cenę paliwa i próg tankowania wpisuje się w pokazanych jednostkach."
         }

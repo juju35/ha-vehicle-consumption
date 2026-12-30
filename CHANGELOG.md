@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Fuel type**: the price also follows the vehicle's fuel with [Tankerkönig](https://www.home-assistant.io/integrations/tankerkoenig/), for stations in Germany. Choose any sensor of your station: the one of the vehicle's fuel is used (E10, E5 for SP95, diesel). The first time the exact fuel is chosen, the refuels already listed take the price of that fuel on their date, as far back as Home Assistant recorded it.
+
 ## 1.15.0 - 2026-12-30
 
 ### Features
