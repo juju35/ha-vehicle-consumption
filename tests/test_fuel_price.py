@@ -14,6 +14,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 from custom_components.vehicle_consumption.const import (
+    CONF_BATTERY_ENERGY,
     CONF_DEVICE_ID,
     CONF_FUEL_PRICE,
     CONF_FUEL_PRICE_ENTITY,
@@ -27,7 +28,7 @@ from custom_components.vehicle_consumption.const import (
 )
 from custom_components.vehicle_consumption.tracker import HISTORY_IMPORT_VERSION
 
-from .conftest import FUEL, KM, LITERS, ODOMETER, setup_vehicle, state_of
+from .conftest import FUEL, KM, KWH, LITERS, ODOMETER, setup_vehicle, state_of
 from .test_history import _metadata
 
 EURO = {"unit_of_measurement": "€/L"}
@@ -185,4 +186,26 @@ async def test_past_prices_stay(
     """No grade, the sensor's own fuel, or another fuel from now on."""
     attrs = await _reprice(hass, freezer, hass_storage, {**SP98, CONF_FUEL_TYPE: fuel_type}, **stored)
     assert {r["price"] for r in attrs["refuels"]} == {2.0}
+    assert attrs["total"]["cost"] == 120
+
+
+async def test_older_prices_imported_later(recorder_mock, hass: HomeAssistant, freezer, hass_storage) -> None:
+    """The price history now goes further back: only what was before its former start is priced again."""
+    await _reprice(hass, freezer, hass_storage, SP98)
+    tracker = hass.config_entries.async_get_entry("car").runtime_data
+    for refuel in tracker._levels["fuel"].events:
+        refuel.price, refuel.cost = 9.0, 90.0
+    tracker._priced_from = datetime(2026, 12, 10, tzinfo=dt_util.UTC)
+    assert await hass.config_entries.async_reload("car")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    refuels = state_of(hass, "consumption").attributes["refuels"]
+    assert [r["price"] for r in refuels] == [9.0, 9.0, 2.0, 9.0]
+
+
+async def test_plugin_hybrid_costs_stay(recorder_mock, hass: HomeAssistant, freezer, hass_storage) -> None:
+    """Fuel and electricity share one cost: only the refuels are priced again."""
+    hass.states.async_set("sensor.car_battery_energy", "10", KWH)
+    options = {**SP98, CONF_FUEL_TYPE: "e10", CONF_BATTERY_ENERGY: "sensor.car_battery_energy"}
+    attrs = await _reprice(hass, freezer, hass_storage, options)
+    assert attrs["refuels"][0]["price"] == 1.7
     assert attrs["total"]["cost"] == 120

@@ -57,6 +57,11 @@ class PriceHistory:
         self._times = [when for when, _ in prices]
         self._prices = [price for _, price in prices]
 
+    @property
+    def start(self) -> datetime | None:
+        """When the first price known was recorded."""
+        return self._times[0] if self._times else None
+
     def at(self, when: datetime) -> float | None:
         """The price at `when`; None before the first one recorded."""
         index = bisect_right(self._times, when)
