@@ -4,6 +4,14 @@
 
 ### Features
 - **Fuel type**: the price also follows the vehicle's fuel with [Tankerkönig](https://www.home-assistant.io/integrations/tankerkoenig/), for stations in Germany. Choose any sensor of your station: the one of the vehicle's fuel is used (E10, E5 for SP95, diesel). The first time the exact fuel is chosen, the refuels already listed take the price of that fuel on their date, as far back as Home Assistant recorded it.
+- **Fuel type**: the same with [Fuel Compare](https://github.com/italo-lombardi/Home-Assistant-FuelCompare), for stations in the United Kingdom, Ireland, Italy, Australia and many other countries (E10, unleaded for SP95, premium unleaded for SP98, diesel, LPG, E85).
+
+### Fixes
+- When Home Assistant starts, what was recorded before is read as soon as it is up, no longer a little later on a quiet installation
+- **Card**: the last figures stay for 30 seconds when the integration reloads or Home Assistant restarts: the card no longer folds to its header and back, which made the page jump
+
+### Performance
+- **Card**: the header is measured once for the same title and width, not at every new figure: a third less work for each update on a phone or a wall tablet
 
 ## 1.15.0 - 2026-12-30
 

@@ -54,7 +54,7 @@
           "fuel_price": "Prețul pe litru, folosit când nu există un senzor de preț sau acesta nu este disponibil.",
           "electricity_price_entity": "Prețul pe kWh al tarifului tău.",
           "electricity_price": "Prețul pe kWh, folosit când nu există un senzor de preț sau acesta nu este disponibil.",
-          "fuel_type": "Dă CO₂-ul fiecărui litru ars: benzină 2,31 kg, motorină 2,68 kg, GPL 1,66 kg, E85 1,61 kg. Alege și prețul acestui carburant din Carburants France sau Tankerkönig, dacă este instalată.",
+          "fuel_type": "Dă CO₂-ul fiecărui litru ars: benzină 2,31 kg, motorină 2,68 kg, GPL 1,66 kg, E85 1,61 kg. Alege și prețul acestui carburant din Carburants France, Tankerkönig sau Fuel Compare, dacă este instalată.",
           "co2_electricity": "Grame de CO₂ pe kWh încărcat; 55 pentru rețeaua franceză, circa 380 pentru cea germană.",
           "units": "Unitățile valorilor afișate pe card și ale distanțelor și volumelor călătoriei și ale lunii. Senzorii de consum, cost și CO₂ pe distanță își păstrează unitatea metrică (statisticile lor rămân valide) și dau valoarea imperială în atributele lor. Capacitatea rezervorului, prețul fix al combustibilului și pragul de alimentare se introduc în unitățile afișate."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "O călătorie se încheie când kilometrajul nu s-a modificat timp de această durată.",
           "refuel_threshold": "O creștere a combustibilului de cel puțin această valoare este o alimentare; creșterile mai mici sunt ignorate.",
           "charge_threshold": "O creștere a bateriei de cel puțin această valoare este o încărcare; creșterile mai mici sunt ignorate.",
-          "fuel_type": "Dă CO₂-ul fiecărui litru ars: benzină 2,31 kg, motorină 2,68 kg, GPL 1,66 kg, E85 1,61 kg. Alege și prețul acestui carburant din Carburants France sau Tankerkönig, dacă este instalată.",
+          "fuel_type": "Dă CO₂-ul fiecărui litru ars: benzină 2,31 kg, motorină 2,68 kg, GPL 1,66 kg, E85 1,61 kg. Alege și prețul acestui carburant din Carburants France, Tankerkönig sau Fuel Compare, dacă este instalată.",
           "co2_electricity": "Grame de CO₂ pe kWh încărcat; 55 pentru rețeaua franceză, circa 380 pentru cea germană.",
           "units": "Unitățile valorilor afișate pe card și ale distanțelor și volumelor călătoriei și ale lunii. Senzorii de consum, cost și CO₂ pe distanță își păstrează unitatea metrică (statisticile lor rămân valide) și dau valoarea imperială în atributele lor. Capacitatea rezervorului, prețul fix al combustibilului și pragul de alimentare se introduc în unitățile afișate."
         }

@@ -4,6 +4,9 @@ import { vcWatchCars } from "./catalogue.js";
 import { VC_BANNER_STYLE, VC_GRADE, fitScene, vcIsNight, vcMorph, vcSceneSvg } from "./illustrated-header.js";
 
 export let vcUid = 0;
+// How long the last figures stay when the sensor is gone (the integration reloads, Home Assistant restarts): the card
+// would fold to its header for a few seconds, and the page would jump.
+const VC_HOLD_MS = 30000;
 
 export class VehicleConsumptionCard extends HTMLElement {
   static getConfigElement() {
@@ -54,6 +57,7 @@ export class VehicleConsumptionCard extends HTMLElement {
       vcWatchCars(this.shadowRoot, this._redraw);
     }
     this._sig = null;
+    this._release();
     this._render();
   }
 
@@ -123,6 +127,28 @@ export class VehicleConsumptionCard extends HTMLElement {
     this._refocus = false;
     this._open.clear();
     this._sig = null;
+    this._release();
+  }
+
+  // Whether to leave the last figures as they are, `entity` having none for now.
+  _holds(entity) {
+    if (!this._shown || (entity && entity !== this._shown)) return false;
+    this._goneAt ??= Date.now();
+    const left = this._goneAt + VC_HOLD_MS - Date.now();
+    if (left <= 0) return false;
+    this._holdTimer ??= setTimeout(() => {
+      this._holdTimer = null;
+      this._render();
+    }, left);
+    return true;
+  }
+
+  // The figures are back, or no longer to be kept.
+  _release(shown = null) {
+    this._shown = shown;
+    this._goneAt = null;
+    if (this._holdTimer) clearTimeout(this._holdTimer);
+    this._holdTimer = null;
   }
 
   getCardSize() {
@@ -169,7 +195,9 @@ export class VehicleConsumptionCard extends HTMLElement {
     const compact = this._compact();
     const sig = JSON.stringify([c, lang, this._hass.locale, entity, st?.state, a, [...this._open], this._popup?.mode, !!this._popup, this._width, compact, this._illustrated() && vcIsNight(this._hass, c)]);
     this._entity = entity;
-    if (!force && sig === this._sig) return;
+    // Before anything else: back with the same figures, they are no longer being kept
+    if (a) this._release(entity);
+    if (!force && (sig === this._sig || (!a && this._holds(entity)))) return;
     // The popup is being filled in: the update waits until it closes, so typing is never interrupted.
     if (this._popup && !force) {
       this._stale = true;
@@ -191,13 +219,12 @@ export class VehicleConsumptionCard extends HTMLElement {
             ? this._banner({ level: 'na', kind: 'fuel', name: c.title || this._t('title'), pill: this._t(why), scene: this._sceneData(null, 'fuel', null, 'na') })
             : `<div class="head">
           <div class="badge"><ha-icon icon="${VC_ICON}"></ha-icon></div>
-          <div class="htxt titles"><div class="trow"><div class="title"><span class="tname">${vcEsc(c.title || this._t('title'))}</span></div>${this._pill(this._t(why))}</div></div>
+          <div class="htxt titles${this._fitClass([c.title || this._t('title'), this._t(why)])}"><div class="trow"><div class="title"><span class="tname">${vcEsc(c.title || this._t('title'))}</span></div>${this._pill(this._t(why))}</div></div>
         </div>`
         }
         <div class="empty">${vcEsc(this._t(`${why}_hint`, { entity }))}</div>
       </ha-card>`);
-      this._fitPill();
-      this._fitWhenRendered();
+      this._fitIfNew();
       return;
     }
 
@@ -239,7 +266,7 @@ export class VehicleConsumptionCard extends HTMLElement {
             ? this._banner({ level, kind, name: c.title || a.vehicle || this._t('title'), pill: avg, sub: this._t(a.driving ? 'driving' : 'average'), driving, buttons: add + this._zoomButton(), scene: this._sceneData(a, kind, f, level) })
             : `<div class="head">
           <div class="badge"><ha-icon icon="${VC_ICON}"></ha-icon></div>
-          <div class="htxt titles"><div class="trow"><div class="title"><span class="tname">${vcEsc(c.title || a.vehicle || this._t('title'))}</span>${driving}</div>${this._pill(avg)}</div></div>
+          <div class="htxt titles${this._fitClass([c.title || a.vehicle || this._t('title'), avg, !!a.driving, add !== ''])}"><div class="trow"><div class="title"><span class="tname">${vcEsc(c.title || a.vehicle || this._t('title'))}</span>${driving}</div>${this._pill(avg)}</div></div>
           ${add}
           ${this._zoomButton()}
         </div>`
@@ -252,12 +279,24 @@ export class VehicleConsumptionCard extends HTMLElement {
       </ha-card>`);
 
     this._bind();
-    this._fitPill();
-    this._fitWhenRendered();
+    this._fitIfNew();
   }
 
   _illustrated() {
     return this._config?.illustration !== false;
+  }
+
+  // Where the pill goes and how much of the picture the title covers are measured, which has the page laid out: once for
+  // these texts at this width, then written in the markup, so that a new figure elsewhere moves nothing in the header.
+  _fitClass(texts) {
+    this._fitKey = JSON.stringify([this.clientWidth, ...texts]);
+    return this._fit?.key === this._fitKey ? this._fit.cls : '';
+  }
+
+  _fitIfNew() {
+    if (this._fit?.key === this._fitKey) return;
+    this._fitPill();
+    this._fitWhenRendered();
   }
 
   // A new <ha-card> (first render) lays its content out only once it has rendered (a microtask later, Lit): the
@@ -280,13 +319,14 @@ export class VehicleConsumptionCard extends HTMLElement {
     // (each button 24 px, 4 px apart, 5 px from the edge; the pump's body ends 13 px left of the scene's edge, its
     // hose and nozzle stay low, under the buttons).
     const n = (buttons.match(/<button/g) || []).length;
-    const shift = n ? `--vc-sr: ${28 * n - 7}px;` : '';
+    const fit = this._fitClass([name, pill, sub, driving !== '', n]);
+    const shift = `${n ? `--vc-sr: ${28 * n - 7}px;` : ''}${fit || this._fit?.key === this._fitKey ? this._fit.mask : ''}`;
     return `<div class="${cls}" data-uid="${this._uid}"${shift ? ` style="${shift}"` : ''}>
           <div class="vc-road" aria-hidden="true"></div>
           ${vcSceneSvg(scene, night, { ...vcCarOf(this._config), redraw: this._redraw })}
           <div class="head">
             <div class="badge"><ha-icon icon="${icon}"></ha-icon></div>
-            <div class="htxt titles">
+            <div class="htxt titles${fit}">
               <div class="trow"><div class="title"><span class="tname">${vcEsc(name)}</span>${driving}</div>${pill ? this._pill(pill) : ''}</div>
               ${sub ? `<div class="hsub" title="${vcEsc(sub)}">${vcEsc(sub)}</div>` : ''}
             </div>
@@ -350,6 +390,7 @@ export class VehicleConsumptionCard extends HTMLElement {
   // out of the banner, and in the classic header when the label does not fit even alone, the pill keeps its dot alone,
   // beside the title (.titles.dotonly). Measured in fractional pixels.
   _fitPill() {
+    let cls = '';
     for (const t of this.shadowRoot?.querySelectorAll?.('.titles') || []) {
       const row = t.querySelector('.trow');
       const chips = row ? [...row.querySelectorAll(':scope > .pill')] : [];
@@ -368,6 +409,7 @@ export class VehicleConsumptionCard extends HTMLElement {
       const room = row.getBoundingClientRect().width + 0.01;
       if (need <= room) continue;
       t.classList.add('below');
+      cls = ' below';
       const banner = t.closest('.banner');
       const cut = !banner && widths.some((w) => w > room);
       let out = false;
@@ -379,10 +421,15 @@ export class VehicleConsumptionCard extends HTMLElement {
           return r.height && (r.bottom > floor || r.top < b.top - 0.5 || r.right > b.right + 0.5);
         });
       }
-      if (cut || out) t.classList.replace('below', 'dotonly');
+      if (cut || out) {
+        t.classList.replace('below', 'dotonly');
+        cls = ' dotonly';
+      }
     }
     // On a narrow card the picture is the pump alone: the text may cover more of it.
     fitScene(this.shadowRoot, '.head :is(.tname, .hsub, .pill)', (this.clientWidth || 400) > 340 ? 0.32 : 0.6);
+    const mask = ['--sf0', '--sf1'].map((k) => [k, this.shadowRoot?.querySelector?.('.banner')?.style?.getPropertyValue?.(k)]);
+    this._fit = { key: this._fitKey, cls, mask: mask.map(([k, v]) => (v ? `${k}: ${v};` : '')).join('') };
   }
 
   // The card's buttons and fields, listened once on the shadow root: the patched nodes are kept from one render to

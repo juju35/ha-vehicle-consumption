@@ -84,7 +84,7 @@ from .const import (
     UNITS_IMPERIAL,
     UNITS_METRIC,
 )
-from .fuel_price import PriceHistory, async_fuel_price_entity, async_knows_fuel, async_price_history
+from .fuel_price import PriceHistory, async_fuel_price_entity, async_is_settled, async_knows_fuel, async_price_history
 from .lease import Lease, to_miles
 
 _LOGGER = logging.getLogger(__name__)
@@ -413,11 +413,8 @@ class ConsumptionTracker:
         self.tracks_energy = CONF_BATTERY_ENERGY in self.sensors or CONF_BATTERY_LEVEL in self.sensors
         # The sensor picked, or the one of the vehicle's fuel (fuel_price.py); an electric car has none to look for.
         self._picked_price_entity: str | None = options.get(CONF_FUEL_PRICE_ENTITY) or None
-        self.fuel_price_entity = self._picked_price_entity
-        if self.tracks_fuel:
-            self.fuel_price_entity = async_fuel_price_entity(
-                hass, self._picked_price_entity, self.fuel_type, self.fixed_fuel_price is not None
-            )
+        self.fuel_price_entity = self._fuel_sensor()
+        self._follow_prices: Callable[[], None] | None = None
         # A level (%) only feeds the tracking without its quantity sensor: next to one, it is shown and nothing more
         # (reading it would apply the quantity's current state, not the one of this reading, wrong in a replay).
         self._shown_only = {
@@ -858,7 +855,6 @@ class ConsumptionTracker:
         by_entity: dict[str, list[str]] = {}
         for key, entity_id in self.sensors.items():
             by_entity.setdefault(entity_id, []).append(key)
-        prices = {e for e in (self.fuel_price_entity, self.electricity_price_entity) if e}
 
         @callback
         def changed(event: Event[EventStateChangedData]) -> None:
@@ -887,15 +883,26 @@ class ConsumptionTracker:
                 # A new month starts at zero even when the car stays parked.
                 self._notify_listeners()
 
-        unsubs = [
-            async_track_state_change_event(self.hass, sorted(set(by_entity) | prices), changed),
-            async_track_time_interval(self.hass, tick, timedelta(minutes=1)),
-        ]
+        unsub_tick = async_track_time_interval(self.hass, tick, timedelta(minutes=1))
+        unsub_states: CALLBACK_TYPE | None = None
+
+        @callback
+        def follow() -> None:
+            nonlocal unsub_states
+            if unsub_states is not None:
+                unsub_states()
+            prices = {e for e in (self.fuel_price_entity, self.electricity_price_entity) if e}
+            unsub_states = async_track_state_change_event(self.hass, sorted(set(by_entity) | prices), changed)
+
+        follow()
+        self._follow_prices = follow
 
         @callback
         def unsubscribe() -> None:
-            for unsub in unsubs:
-                unsub()
+            self._follow_prices = None
+            unsub_tick()
+            if unsub_states is not None:
+                unsub_states()
 
         return unsubscribe
 
@@ -983,6 +990,23 @@ class ConsumptionTracker:
         self._changed()
         return True
 
+    def _fuel_sensor(self) -> str | None:
+        if not self.tracks_fuel:
+            return self._picked_price_entity
+        return async_fuel_price_entity(
+            self.hass, self._picked_price_entity, self.fuel_type, self.fixed_fuel_price is not None
+        )
+
+    @callback
+    def async_choose_fuel_price(self) -> None:
+        """Choose the price sensor again once Home Assistant has started: every station then says what it sells."""
+        if (entity_id := self._fuel_sensor()) == self.fuel_price_entity:
+            return
+        self.fuel_price_entity = entity_id
+        if self._follow_prices is not None:
+            self._follow_prices()
+        self._notify_listeners()
+
     async def async_backfill_history(self) -> bool:
         """Count the days of the last `HISTORY_DAYS` the tracking does not cover yet, from the recorder's history.
 
@@ -1019,6 +1043,8 @@ class ConsumptionTracker:
             entity_id is None
             or "recorder" not in self.hass.config.components
             or not async_knows_fuel(self.hass, entity_id)
+            # Tried again at the next start or reload
+            or not async_is_settled(self.hass, entity_id, self.fuel_type)
         ):
             return False
         chosen = self._priced_type == DEFAULT_FUEL_TYPE != self.fuel_type
