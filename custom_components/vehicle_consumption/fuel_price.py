@@ -106,6 +106,20 @@ def _is_followed(hass: HomeAssistant, entry: er.RegistryEntry | None) -> bool:
     return state.state != STATE_UNAVAILABLE or bool(state.attributes.get(ATTR_RESTORED))
 
 
+@callback
+def async_is_settled(hass: HomeAssistant, entity_id: str, fuel_type: str) -> bool:
+    """Whether the past can be priced with a sensor: Fuel Compare may have no price for now, and another fuel or none
+    then stands in for the vehicle's."""
+    entry = er.async_get(hass).async_get(entity_id)
+    if entry is None or entry.platform != FUEL_COMPARE or fuel_type not in _FUEL_KEYS[FUEL_COMPARE]:
+        return True
+    match = _UNIQUE_IDS[FUEL_COMPARE].match(entry.unique_id)
+    if match is None or match["fuel"] not in _FUEL_KEYS[FUEL_COMPARE][fuel_type]:
+        return False
+    state = hass.states.get(entity_id)
+    return state is not None and state.state != STATE_UNAVAILABLE
+
+
 class PriceHistory:
     """The recorded prices of a sensor, oldest first: the price at any date since the first one known."""
 

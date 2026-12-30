@@ -8,7 +8,8 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.components.recorder.statistics import async_import_statistics
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -29,7 +30,7 @@ from custom_components.vehicle_consumption.const import (
     FUEL_CO2,
     FUEL_TYPES,
 )
-from custom_components.vehicle_consumption.fuel_price import async_fuel_price_entity
+from custom_components.vehicle_consumption.fuel_price import async_fuel_price_entity, async_is_settled
 from custom_components.vehicle_consumption.tracker import HISTORY_IMPORT_VERSION
 
 from .conftest import BATTERY_LEVEL, FUEL, KM, KWH, LITERS, ODOMETER, setup_vehicle, state_of
@@ -178,6 +179,48 @@ async def test_fuel_compare_not_loaded_yet(hass: HomeAssistant) -> None:
     e10 = _sensor(hass, f"{IRISH}_e10", 1.71, "fuelcompare_ie")
     hass.states.async_set(e10, "unavailable", {"restored": True})
     assert async_fuel_price_entity(hass, picked, "e10", False) == e10
+
+
+async def test_fuel_compare_chosen_again_once_started(hass: HomeAssistant) -> None:
+    """The sensor of the vehicle's fuel, only restored at startup, turns out not to be sold: the one picked is back."""
+    picked = _sensor(hass, f"{IRISH}_diesel", 1.66, "fuelcompare_ie")
+    e10 = _sensor(hass, f"{IRISH}_e10", 1.71, "fuelcompare_ie")
+    hass.states.async_set(e10, "unavailable", {"restored": True})
+    hass.set_state(CoreState.starting)
+    options = {CONF_ODOMETER: ODOMETER, CONF_FUEL_QUANTITY: FUEL, CONF_FUEL_PRICE_ENTITY: picked, CONF_FUEL_TYPE: "e10"}
+    entry = await setup_vehicle(hass, options)
+    tracker = entry.runtime_data
+    assert tracker.fuel_price_entity == e10
+
+    hass.states.async_set(e10, "unavailable")
+    hass.set_state(CoreState.running)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert tracker.fuel_price_entity == picked
+    # Its price is followed from now on
+    hass.states.async_set(picked, "1.6", EURO)
+    await hass.async_block_till_done()
+    assert state_of(hass, "consumption").attributes["fuel_price"] == 1.6
+
+
+@pytest.mark.parametrize(("e10", "settled"), [("1.71", True), ("unavailable", False)])
+async def test_fuel_compare_without_a_price_does_not_price_the_past(
+    recorder_mock, hass: HomeAssistant, freezer, hass_storage, e10: str, settled: bool
+) -> None:
+    """Nothing is written while the price of the vehicle's fuel is missing: the next start tries again."""
+    ids = (f"{IRISH}_diesel", f"{IRISH}_e10")
+    _sensor(hass, ids[1], 1.7, "fuelcompare_ie")
+    options = {CONF_FUEL_PRICE_ENTITY: f"sensor.{ids[0]}", CONF_FUEL_TYPE: "e10"}
+    with patch(
+        "custom_components.vehicle_consumption.tracker.async_is_settled",
+        side_effect=lambda hass, entity_id, fuel_type: (
+            hass.states.async_set(entity_id, e10, EURO) or async_is_settled(hass, entity_id, fuel_type)
+        ),
+    ):
+        attrs = await _reprice(hass, freezer, hass_storage, options, ("fuelcompare_ie", *ids))
+    tracker = hass.config_entries.async_get_entry("car").runtime_data
+    assert (tracker._priced_type == "e10") is settled
+    assert [r["price"] for r in attrs["refuels"]] == ([1.7, 2.0, 1.8, 2.0] if settled else [2.0] * 4)
 
 
 async def test_disabled_sensor_is_not_used(hass: HomeAssistant) -> None:

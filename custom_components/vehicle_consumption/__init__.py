@@ -11,7 +11,15 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
-from homeassistant.core import CoreState, Event, HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.core import (
+    CoreState,
+    Event,
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import ServiceValidationError, Unauthorized, UnknownUser
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service import async_register_admin_service
@@ -229,12 +237,20 @@ async def _async_import(hass: HomeAssistant, tracker: ConsumptionTracker) -> Non
     """Read the recorder's history once it is up; a failure leaves the live tracking as it is."""
     if hass.state is not CoreState.running:
         started = hass.loop.create_future()
-        unsub = hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _: started.set_result(None))
+
+        @callback
+        def on_started(_: Event) -> None:
+            # In the event loop: a future is not to be ended from another thread
+            if not started.done():
+                started.set_result(None)
+
+        unsub = hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, on_started)
         try:
             await started
         finally:
             if not started.done():
                 unsub()
+    tracker.async_choose_fuel_price()
     try:
         if tracker.history_imported:
             await tracker.async_backfill_history()
