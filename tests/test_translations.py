@@ -67,9 +67,9 @@ _TO_LATIN = dict(re.findall(r"([а-џ])([^а-џ]+)", _SERBIAN))
 _TO_LATIN |= {c.upper(): lat.capitalize() for c, lat in _TO_LATIN.items()}
 # Latin words allowed in the Cyrillic file: names, brands, acronyms and units.
 _LATIN_NAMES = re.compile(
-    r"Vehicle Consumption|Home Assistant|Renault|Tesla|Kia|Volkswagen|OBD|evcc|Wallbox|Easee|Zaptec|Ohme"
+    r"Vehicle Consumption|Carburants France|Home Assistant|Renault|Tesla|Kia|Volkswagen|OBD|evcc|Wallbox|Easee|Zaptec|Ohme"
     # Units, formulas and fuel names stay in Latin letters in Cyrillic text (CO₂, E85, LPG as written on pumps).
-    r"|\b(?:km|mi|L|gal|kWh|Wh|kg|CO₂|E85|LPG)\b|\{\w+\}"
+    r"|\b(?:km|mi|L|gal|kWh|Wh|kg|CO₂|E5|E10|E85|LPG)\b|\{\w+\}"
     # File and setting names of the CSV export, written as Home Assistant spells them.
     r"|CSV|allowlist_external_dirs|vehicle_consumption_|\.csv\b"
 )

@@ -54,7 +54,7 @@
           "fuel_price": "Prix au litre, utilisé sans capteur de prix ou quand celui-ci est indisponible.",
           "electricity_price_entity": "Prix du kWh de votre tarif.",
           "electricity_price": "Prix du kWh, utilisé sans capteur de prix ou quand celui-ci est indisponible.",
-          "fuel_type": "Donne le CO₂ de chaque litre brûlé : essence 2,31 kg, gazole 2,68 kg, GPL 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Donne le CO₂ de chaque litre brûlé : essence 2,31 kg, gazole 2,68 kg, GPL 1,66 kg, E85 1,61 kg. Choisit aussi le prix de ce carburant dans Carburants France, si l’intégration est installée.",
           "co2_electricity": "Grammes de CO₂ par kWh chargé ; 55 pour le réseau français, environ 380 pour l'allemand.",
           "units": "Unités des valeurs affichées sur la carte, et des distances et volumes des trajets et du mois. Les capteurs de consommation, de coût et de CO₂ par distance gardent leur unité métrique (leurs statistiques restent valides) et donnent la valeur impériale dans leurs attributs. Capacité du réservoir, prix fixe du carburant et seuil de plein se saisissent dans les unités affichées."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "Un trajet se termine quand le compteur kilométrique n'a pas bougé pendant cette durée.",
           "refuel_threshold": "Une hausse du carburant d'au moins cette quantité est un plein ; les hausses plus faibles sont ignorées.",
           "charge_threshold": "Une hausse de la batterie d'au moins cette quantité est une recharge ; les hausses plus faibles sont ignorées.",
-          "fuel_type": "Donne le CO₂ de chaque litre brûlé : essence 2,31 kg, gazole 2,68 kg, GPL 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Donne le CO₂ de chaque litre brûlé : essence 2,31 kg, gazole 2,68 kg, GPL 1,66 kg, E85 1,61 kg. Choisit aussi le prix de ce carburant dans Carburants France, si l’intégration est installée.",
           "co2_electricity": "Grammes de CO₂ par kWh chargé ; 55 pour le réseau français, environ 380 pour l'allemand.",
           "units": "Unités des valeurs affichées sur la carte, et des distances et volumes des trajets et du mois. Les capteurs de consommation, de coût et de CO₂ par distance gardent leur unité métrique (leurs statistiques restent valides) et donnent la valeur impériale dans leurs attributs. Capacité du réservoir, prix fixe du carburant et seuil de plein se saisissent dans les unités affichées."
         }
@@ -487,6 +487,9 @@
     "fuel_type": {
       "options": {
         "petrol": "Essence",
+        "e10": "SP95-E10",
+        "sp95": "SP95",
+        "sp98": "SP98",
         "diesel": "Gazole",
         "lpg": "GPL",
         "e85": "E85 (éthanol)"

@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "vehicle_consumption"
-VERSION: Final = "1.14.0"
+VERSION: Final = "1.15.0"
 
 # Entry data
 CONF_DEVICE_ID: Final = "device_id"
@@ -36,9 +36,18 @@ CONF_ELECTRICITY_PRICE: Final = "electricity_price"
 # Tuning
 CONF_FUEL_TYPE: Final = "fuel_type"
 CONF_CO2_ELECTRICITY: Final = "co2_electricity"
+# The fuel type also picks the price sensor (fuel_price.py); `petrol` is any petrol, without a grade.
 # Tailpipe CO₂ (kg per litre burnt) of each fuel, and the grid CO₂ (g per kWh) by default (France, 2024 average).
-FUEL_TYPES: Final = ("petrol", "diesel", "lpg", "e85")
-FUEL_CO2: Final = {"petrol": 2.31, "diesel": 2.68, "lpg": 1.66, "e85": 1.61}
+FUEL_TYPES: Final = ("petrol", "e10", "sp95", "sp98", "diesel", "lpg", "e85")
+FUEL_CO2: Final = {
+    "petrol": 2.31,
+    "e10": 2.31,
+    "sp95": 2.31,
+    "sp98": 2.31,
+    "diesel": 2.68,
+    "lpg": 1.66,
+    "e85": 1.61,
+}
 DEFAULT_FUEL_TYPE: Final = "petrol"
 DEFAULT_CO2_ELECTRICITY: Final = 55.0
 

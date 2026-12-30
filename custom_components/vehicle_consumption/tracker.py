@@ -84,6 +84,7 @@ from .const import (
     UNITS_IMPERIAL,
     UNITS_METRIC,
 )
+from .fuel_price import async_fuel_price_entity
 from .lease import Lease, to_miles
 
 _LOGGER = logging.getLogger(__name__)
@@ -387,13 +388,16 @@ class ConsumptionTracker:
         }
         self.tank_capacity = _positive(options.get(CONF_TANK_CAPACITY))
         self.battery_capacity = _positive(options.get(CONF_BATTERY_CAPACITY))
-        self.fuel_price_entity: str | None = options.get(CONF_FUEL_PRICE_ENTITY) or None
         self.electricity_price_entity: str | None = options.get(CONF_ELECTRICITY_PRICE_ENTITY) or None
         self.fixed_fuel_price = _positive(options.get(CONF_FUEL_PRICE))
         self.fixed_electricity_price = _positive(options.get(CONF_ELECTRICITY_PRICE))
         self.trip_gap = timedelta(minutes=float(options.get(CONF_TRIP_GAP, DEFAULT_TRIP_GAP)))
         # CO₂ factors: kg per litre of the fuel type, kg per kWh of the grid (option in g/kWh).
         self.fuel_type = str(options.get(CONF_FUEL_TYPE) or DEFAULT_FUEL_TYPE)
+        # The sensor picked, or the one of the vehicle's fuel (Carburants France).
+        self.fuel_price_entity = async_fuel_price_entity(
+            hass, options.get(CONF_FUEL_PRICE_ENTITY) or None, self.fuel_type, self.fixed_fuel_price is not None
+        )
         grid = _positive(options.get(CONF_CO2_ELECTRICITY))
         self.co2 = (
             FUEL_CO2.get(self.fuel_type, FUEL_CO2[DEFAULT_FUEL_TYPE]),

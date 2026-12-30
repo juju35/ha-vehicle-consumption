@@ -54,7 +54,7 @@
           "fuel_price": "Pris per liter, används när det inte finns någon prissensor eller den inte är tillgänglig.",
           "electricity_price_entity": "Pris per kWh enligt ditt elavtal.",
           "electricity_price": "Pris per kWh, används när det inte finns någon prissensor eller den inte är tillgänglig.",
-          "fuel_type": "Ger CO₂ för varje förbränd liter: bensin 2,31 kg, diesel 2,68 kg, gasol 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Ger CO₂ för varje förbränd liter: bensin 2,31 kg, diesel 2,68 kg, gasol 1,66 kg, E85 1,61 kg. Väljer även priset på detta bränsle från Carburants France, om den är installerad.",
           "co2_electricity": "Gram CO₂ per laddad kWh; 55 för det franska nätet, cirka 380 för det tyska.",
           "units": "Enheter för värdena på kortet och för resans och månadens sträckor och volymer. Sensorerna för förbrukning, kostnad och CO₂ per sträcka behåller sin metriska enhet (deras statistik förblir giltig) och anger det imperiska värdet i sina attribut. Tankvolym, fast bränslepris och tankningströskel anges i de visade enheterna."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "En resa slutar när vägmätaren inte har rört sig så här länge.",
           "refuel_threshold": "En ökning av bränslet med minst så här mycket är en tankning; mindre ökningar ignoreras.",
           "charge_threshold": "En ökning av batteriet med minst så här mycket är en laddning; mindre ökningar ignoreras.",
-          "fuel_type": "Ger CO₂ för varje förbränd liter: bensin 2,31 kg, diesel 2,68 kg, gasol 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Ger CO₂ för varje förbränd liter: bensin 2,31 kg, diesel 2,68 kg, gasol 1,66 kg, E85 1,61 kg. Väljer även priset på detta bränsle från Carburants France, om den är installerad.",
           "co2_electricity": "Gram CO₂ per laddad kWh; 55 för det franska nätet, cirka 380 för det tyska.",
           "units": "Enheter för värdena på kortet och för resans och månadens sträckor och volymer. Sensorerna för förbrukning, kostnad och CO₂ per sträcka behåller sin metriska enhet (deras statistik förblir giltig) och anger det imperiska värdet i sina attribut. Tankvolym, fast bränslepris och tankningströskel anges i de visade enheterna."
         }
@@ -487,6 +487,9 @@
     "fuel_type": {
       "options": {
         "petrol": "Bensin",
+        "e10": "Bensin 95 E10",
+        "sp95": "Bensin 95 E5",
+        "sp98": "Bensin 98 E5",
         "diesel": "Diesel",
         "lpg": "Gasol",
         "e85": "E85 (etanol)"

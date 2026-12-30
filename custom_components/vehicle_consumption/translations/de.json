@@ -54,7 +54,7 @@
           "fuel_price": "Preis pro Liter, verwendet ohne Preissensor oder wenn dieser nicht verfügbar ist.",
           "electricity_price_entity": "Preis pro kWh deines Tarifs.",
           "electricity_price": "Preis pro kWh, verwendet ohne Preissensor oder wenn dieser nicht verfügbar ist.",
-          "fuel_type": "Gibt das CO₂ je verbranntem Liter an: Benzin 2,31 kg, Diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Gibt das CO₂ je verbranntem Liter an: Benzin 2,31 kg, Diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Wählt auch den Preis dieses Kraftstoffs aus Carburants France, falls installiert.",
           "co2_electricity": "Gramm CO₂ je geladener kWh; 55 für das französische Netz, etwa 380 für das deutsche.",
           "units": "Einheiten der Werte auf der Karte sowie der Strecken und Mengen von Fahrt und Monat. Die Sensoren für Verbrauch, Kosten und CO₂ pro Strecke behalten ihre metrische Einheit (ihre Statistiken bleiben gültig) und geben den imperialen Wert in ihren Attributen an. Tankinhalt, fester Kraftstoffpreis und Tankschwelle werden in den angezeigten Einheiten eingegeben."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "Eine Fahrt endet, wenn sich der Kilometerzähler so lange nicht bewegt hat.",
           "refuel_threshold": "Ein Anstieg des Kraftstoffs um mindestens diese Menge gilt als Tanken; kleinere Anstiege werden ignoriert.",
           "charge_threshold": "Ein Anstieg der Batterie um mindestens diese Menge gilt als Laden; kleinere Anstiege werden ignoriert.",
-          "fuel_type": "Gibt das CO₂ je verbranntem Liter an: Benzin 2,31 kg, Diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Gibt das CO₂ je verbranntem Liter an: Benzin 2,31 kg, Diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Wählt auch den Preis dieses Kraftstoffs aus Carburants France, falls installiert.",
           "co2_electricity": "Gramm CO₂ je geladener kWh; 55 für das französische Netz, etwa 380 für das deutsche.",
           "units": "Einheiten der Werte auf der Karte sowie der Strecken und Mengen von Fahrt und Monat. Die Sensoren für Verbrauch, Kosten und CO₂ pro Strecke behalten ihre metrische Einheit (ihre Statistiken bleiben gültig) und geben den imperialen Wert in ihren Attributen an. Tankinhalt, fester Kraftstoffpreis und Tankschwelle werden in den angezeigten Einheiten eingegeben."
         }
@@ -487,6 +487,9 @@
     "fuel_type": {
       "options": {
         "petrol": "Benzin",
+        "e10": "Benzin 95 E10",
+        "sp95": "Benzin 95 E5",
+        "sp98": "Benzin 98 E5",
         "diesel": "Diesel",
         "lpg": "LPG",
         "e85": "E85 (Ethanol)"

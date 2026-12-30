@@ -154,12 +154,13 @@ def _prices_schema(currency: str, tuning: bool, imperial: bool, units: str) -> v
     """The prices and CO₂ factors, the units and (options flow) the tuning; volumes in the units shown (`imperial`)."""
     volume = "gal" if imperial else "L"
     schema: dict[Any, Any] = {
+        # The fuel type picks the price among the Carburants France sensors, and gives the CO₂ per litre burnt.
+        vol.Optional(CONF_FUEL_TYPE, default=DEFAULT_FUEL_TYPE): _FUEL_TYPE,
         vol.Optional(CONF_FUEL_PRICE_ENTITY): _PRICE_ENTITY,
         vol.Optional(CONF_FUEL_PRICE): _number(0, 400 if imperial else 100, "any", f"{currency}/{volume}"),
         vol.Optional(CONF_ELECTRICITY_PRICE_ENTITY): _PRICE_ENTITY,
         vol.Optional(CONF_ELECTRICITY_PRICE): _number(0, 100, "any", f"{currency}/kWh"),
-        # CO₂: the fuel type gives the kg per litre burnt; the grid factor the g per kWh charged.
-        vol.Optional(CONF_FUEL_TYPE, default=DEFAULT_FUEL_TYPE): _FUEL_TYPE,
+        # CO₂ of the grid, per kWh charged.
         vol.Optional(CONF_CO2_ELECTRICITY, default=DEFAULT_CO2_ELECTRICITY): _number(0, 1500, 1, "g/kWh"),
         # Units of the figures shown: km, L, L/100 km or miles, US gallons, mpg, mi/kWh.
         # The figures typed in this form stay in the units it shows, whatever is picked here.

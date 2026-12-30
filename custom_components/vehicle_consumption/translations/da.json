@@ -54,7 +54,7 @@
           "fuel_price": "Pris pr. liter, bruges når der ikke er nogen prissensor, eller den ikke er tilgængelig.",
           "electricity_price_entity": "Pris pr. kWh for din eltarif.",
           "electricity_price": "Pris pr. kWh, bruges når der ikke er nogen prissensor, eller den ikke er tilgængelig.",
-          "fuel_type": "Giver CO₂ for hver brændt liter: benzin 2,31 kg, diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Giver CO₂ for hver brændt liter: benzin 2,31 kg, diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Vælger også prisen på dette brændstof fra Carburants France, hvis den er installeret.",
           "co2_electricity": "Gram CO₂ pr. opladet kWh; 55 for det franske net, omkring 380 for det tyske.",
           "units": "Enheder for tallene på kortet og for turens og månedens afstande og mængder. Sensorerne for forbrug, pris og CO₂ pr. afstand beholder deres metriske enhed (deres statistik forbliver gyldig) og angiver den imperiale værdi i deres attributter. Tankkapacitet, fast brændstofpris og tankningstærskel indtastes i de viste enheder."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "En tur slutter, når kilometertælleren ikke har flyttet sig i så lang tid.",
           "refuel_threshold": "En stigning i brændstof på mindst denne mængde er en tankning; mindre stigninger ignoreres.",
           "charge_threshold": "En stigning i batteriet på mindst denne mængde er en opladning; mindre stigninger ignoreres.",
-          "fuel_type": "Giver CO₂ for hver brændt liter: benzin 2,31 kg, diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Giver CO₂ for hver brændt liter: benzin 2,31 kg, diesel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Vælger også prisen på dette brændstof fra Carburants France, hvis den er installeret.",
           "co2_electricity": "Gram CO₂ pr. opladet kWh; 55 for det franske net, omkring 380 for det tyske.",
           "units": "Enheder for tallene på kortet og for turens og månedens afstande og mængder. Sensorerne for forbrug, pris og CO₂ pr. afstand beholder deres metriske enhed (deres statistik forbliver gyldig) og angiver den imperiale værdi i deres attributter. Tankkapacitet, fast brændstofpris og tankningstærskel indtastes i de viste enheder."
         }
@@ -487,6 +487,9 @@
     "fuel_type": {
       "options": {
         "petrol": "Benzin",
+        "e10": "Benzin 95 E10",
+        "sp95": "Benzin 95 E5",
+        "sp98": "Benzin 98 E5",
         "diesel": "Diesel",
         "lpg": "LPG",
         "e85": "E85 (ethanol)"

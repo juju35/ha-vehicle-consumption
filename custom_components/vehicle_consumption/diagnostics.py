@@ -62,6 +62,7 @@ async def async_get_config_entry_diagnostics(
                 "trip_gap_minutes": tracker.trip_gap.total_seconds() / 60,
                 "history_imported": tracker.history_imported,
                 "history_from": tracker.history_from.isoformat() if tracker.history_from else None,
+                "fuel_price_entity": tracker.fuel_price_entity,
                 **tracker.attributes(),
             },
             "sources": sources,
