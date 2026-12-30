@@ -1545,3 +1545,57 @@ test('editor: schema and labels set again once the language translations are in'
     Object.assign(VC_I18N.fr, fr);
   }
 });
+
+test('the integration reloads: the last figures stay 30 seconds, so that the page does not jump', () => {
+  const timers = new Map();
+  Object.assign(context, { setTimeout: (fn, ms) => (timers.set(ms, fn), ms), clearTimeout: (id) => timers.delete(id) });
+  let now = 1e12;
+  const real = Date.now;
+  Date.now = () => now;
+  try {
+    const card = makeCard({ entity: SENSOR });
+    card.hass = hassWith(fuelAttrs());
+    const figures = html(card);
+    const gone = () => {
+      const hass = hassWith(null);
+      hass.states[SENSOR] = { state: 'unavailable', attributes: { restored: true } };
+      return hass;
+    };
+    card.hass = gone();
+    assert.equal(html(card), figures);
+    // Back: drawn as usual, nothing left waiting
+    card.hass = hassWith(fuelAttrs());
+    assert.equal(timers.size, 0);
+    // Gone for good: told after 30 seconds, without any update of Home Assistant
+    card.hass = gone();
+    assert.deepEqual([...timers.keys()], [30000]);
+    now += 30000;
+    timers.get(30000)();
+    assert.match(html(card), /class="pill" title="Unavailable"/);
+  } finally {
+    Date.now = real;
+    delete context.setTimeout;
+    delete context.clearTimeout;
+  }
+});
+
+test('the header is measured once for the same texts, and what was measured is written with it', () => {
+  const t = fakeRow(74, 92, 173);
+  const card = cardWithRow(t);
+  card._sig = null;
+  card._fit = null;
+  let measured = 0;
+  const fit = card._fitPill;
+  card._fitPill = function () {
+    measured++;
+    fit.call(this);
+  };
+  card._render();
+  assert.equal(measured, 1);
+  const attrs = fuelAttrs();
+  card.hass = hassWith({ ...attrs, fuel_quantity: attrs.fuel_quantity + 1 });
+  assert.equal(measured, 1);
+  assert.match(html(card), /class="htxt titles below"/);
+  card.hass = hassWith({ ...attrs, vehicle: 'Another car' });
+  assert.equal(measured, 2);
+});

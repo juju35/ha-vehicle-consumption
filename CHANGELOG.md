@@ -8,6 +8,10 @@
 
 ### Fixes
 - When Home Assistant starts, what was recorded before is read as soon as it is up, no longer a little later on a quiet installation
+- **Card**: the last figures stay for 30 seconds when the integration reloads or Home Assistant restarts: the card no longer folds to its header and back, which made the page jump
+
+### Performance
+- **Card**: the header is measured once for the same title and width, not at every new figure: a third less work for each update on a phone or a wall tablet
 
 ## 1.15.0 - 2026-12-30
 
