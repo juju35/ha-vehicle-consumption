@@ -54,7 +54,7 @@
           "fuel_price": "Price per litre, used when there is no price sensor or it is unavailable.",
           "electricity_price_entity": "Price per kWh of your tariff.",
           "electricity_price": "Price per kWh, used when there is no price sensor or it is unavailable.",
-          "fuel_type": "Gives the CO₂ of each litre burnt: petrol 2.31 kg, diesel 2.68 kg, LPG 1.66 kg, E85 1.61 kg. Also picks this fuel's price from Carburants France or Tankerkönig, when installed.",
+          "fuel_type": "Gives the CO₂ of each litre burnt: petrol 2.31 kg, diesel 2.68 kg, LPG 1.66 kg, E85 1.61 kg. Also picks this fuel's price from Carburants France, Tankerkönig or Fuel Compare, when installed.",
           "co2_electricity": "Grams of CO₂ per kWh charged; 55 for the French grid, about 380 for the German one.",
           "units": "Units of the figures shown on the card, and of the trip and month distances and volumes. The consumption, cost and CO₂ per distance sensors keep their metric unit (their statistics stay valid) and give the imperial figure in their attributes. Tank capacity, fixed fuel price and refuel threshold are typed in the units shown."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "A trip ends when the odometer has not moved for this long.",
           "refuel_threshold": "A fuel rise of at least this much is a refuel; smaller rises are ignored.",
           "charge_threshold": "A battery rise of at least this much is a charge; smaller rises are ignored.",
-          "fuel_type": "Gives the CO₂ of each litre burnt: petrol 2.31 kg, diesel 2.68 kg, LPG 1.66 kg, E85 1.61 kg. Also picks this fuel's price from Carburants France or Tankerkönig, when installed.",
+          "fuel_type": "Gives the CO₂ of each litre burnt: petrol 2.31 kg, diesel 2.68 kg, LPG 1.66 kg, E85 1.61 kg. Also picks this fuel's price from Carburants France, Tankerkönig or Fuel Compare, when installed.",
           "co2_electricity": "Grams of CO₂ per kWh charged; 55 for the French grid, about 380 for the German one.",
           "units": "Units of the figures shown on the card, and of the trip and month distances and volumes. The consumption, cost and CO₂ per distance sensors keep their metric unit (their statistics stay valid) and give the imperial figure in their attributes. Tank capacity, fixed fuel price and refuel threshold are typed in the units shown."
         }

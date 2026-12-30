@@ -54,7 +54,7 @@
           "fuel_price": "Cena par litru, tiek izmantota, ja nav cenas sensora vai tas nav pieejams.",
           "electricity_price_entity": "Jūsu tarifa cena par kWh.",
           "electricity_price": "Cena par kWh, tiek izmantota, ja nav cenas sensora vai tas nav pieejams.",
-          "fuel_type": "Nosaka katra sadedzinātā litra CO₂: benzīns 2,31 kg, dīzelis 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Izvēlas arī šīs degvielas cenu no Carburants France vai Tankerkönig, ja tā ir instalēta.",
+          "fuel_type": "Nosaka katra sadedzinātā litra CO₂: benzīns 2,31 kg, dīzelis 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Izvēlas arī šīs degvielas cenu no Carburants France, Tankerkönig vai Fuel Compare, ja tā ir instalēta.",
           "co2_electricity": "Grami CO₂ uz uzlādēto kWh; 55 Francijas tīklam, aptuveni 380 Vācijas tīklam.",
           "units": "Kartē rādīto vērtību, kā arī brauciena un mēneša attālumu un apjomu mērvienības. Patēriņa, izmaksu un CO₂ uz attālumu sensori saglabā metrisko mērvienību (to statistika paliek derīga) un imperiālo vērtību norāda atribūtos. Tvertnes tilpumu, fiksēto degvielas cenu un uzpildes slieksni ievada rādītajās mērvienībās."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "Brauciens beidzas, kad odometrs tik ilgi nav mainījies.",
           "refuel_threshold": "Degvielas pieaugums vismaz par šo daudzumu ir uzpilde; mazāki pieaugumi tiek ignorēti.",
           "charge_threshold": "Akumulatora pieaugums vismaz par šo daudzumu ir uzlāde; mazāki pieaugumi tiek ignorēti.",
-          "fuel_type": "Nosaka katra sadedzinātā litra CO₂: benzīns 2,31 kg, dīzelis 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Izvēlas arī šīs degvielas cenu no Carburants France vai Tankerkönig, ja tā ir instalēta.",
+          "fuel_type": "Nosaka katra sadedzinātā litra CO₂: benzīns 2,31 kg, dīzelis 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Izvēlas arī šīs degvielas cenu no Carburants France, Tankerkönig vai Fuel Compare, ja tā ir instalēta.",
           "co2_electricity": "Grami CO₂ uz uzlādēto kWh; 55 Francijas tīklam, aptuveni 380 Vācijas tīklam.",
           "units": "Kartē rādīto vērtību, kā arī brauciena un mēneša attālumu un apjomu mērvienības. Patēriņa, izmaksu un CO₂ uz attālumu sensori saglabā metrisko mērvienību (to statistika paliek derīga) un imperiālo vērtību norāda atribūtos. Tvertnes tilpumu, fiksēto degvielas cenu un uzpildes slieksni ievada rādītajās mērvienībās."
         }

@@ -1,9 +1,10 @@
-"""The price sensor of the vehicle's fuel, among those of Carburants France and Tankerkönig.
+"""The price sensor of the vehicle's fuel, among those of Carburants France, Tankerkönig and Fuel Compare.
 
 A station or a best price has one sensor per fuel, told apart by the fuel in the unique ID:
 - Carburants France (`carburants_france`): `<entry id>_<fuel>_best` (sensor.py, `BestPriceSensor`) and
   `<entry id>_<station id>_<fuel>_price` (entity.py, `StationFuelEntity`);
-- Tankerkönig (`tankerkoenig`, Home Assistant core): `<station id>_<fuel>` (sensor.py, `FuelPriceSensor`), no best.
+- Tankerkönig (`tankerkoenig`, Home Assistant core): `<station id>_<fuel>` (sensor.py, `FuelPriceSensor`), no best;
+- Fuel Compare (`fuelcompare_ie`): `fuelcompare_ie_[<source>_]<station id>_<fuel>` (sensor.py), no best.
 """
 
 from __future__ import annotations
@@ -14,61 +15,95 @@ from datetime import datetime
 from functools import partial
 from typing import Any
 
+from homeassistant.const import ATTR_RESTORED, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 CARBURANTS_FRANCE = "carburants_france"
-# Platform -> fuel type of the vehicle -> fuel key there. `petrol` says no grade: it matches none.
-_FUEL_KEYS = {
+FUEL_COMPARE = "fuelcompare_ie"
+# Platform -> fuel type of the vehicle -> fuel keys there, best match first. `petrol` says no grade: it matches none.
+_FUEL_KEYS: dict[str, dict[str, tuple[str, ...]]] = {
     CARBURANTS_FRANCE: {
-        "e10": "e10",
-        "sp95": "sp95",
-        "sp98": "sp98",
-        "diesel": "gazole",
-        "e85": "e85",
-        "lpg": "gplc",
+        "e10": ("e10",),
+        "sp95": ("sp95",),
+        "sp98": ("sp98",),
+        "diesel": ("gazole",),
+        "e85": ("e85",),
+        "lpg": ("gplc",),
     },
     # E5 is the SP95 of Germany; its SP98 (Super Plus), LPG and E85 are not followed.
-    "tankerkoenig": {"e10": "e10", "sp95": "e5", "diesel": "diesel"},
+    "tankerkoenig": {"e10": ("e10",), "sp95": ("e5",), "diesel": ("diesel",)},
+    # The names change with the country: the usual "unleaded" is an E10 in many of them, "premium" is the 98.
+    FUEL_COMPARE: {
+        "e10": ("e10", "unleaded", "petrol"),
+        "sp95": ("unleaded", "petrol"),
+        "sp98": ("premium_unleaded_98", "premium_unleaded"),
+        "diesel": ("diesel",),
+        "e85": ("e85",),
+        "lpg": ("lpg",),
+    },
 }
-_KINDS = {CARBURANTS_FRANCE: "_best|_price", "tankerkoenig": ""}
-_UNIQUE_IDS = {
-    platform: re.compile(rf"^(?P<source>.+_)(?:{'|'.join(fuels.values())})(?P<kind>{_KINDS[platform]})$")
-    for platform, fuels in _FUEL_KEYS.items()
-}
+_KINDS = {CARBURANTS_FRANCE: "_best|_price", "tankerkoenig": "", FUEL_COMPARE: ""}
+# Fuels that can be picked and are no match of a fuel type.
+_OTHER_KEYS = {FUEL_COMPARE: ("premium_diesel", "cng")}
+
+
+def _unique_id(platform: str) -> re.Pattern[str]:
+    keys = {key for fuels in _FUEL_KEYS[platform].values() for key in fuels} | {*_OTHER_KEYS.get(platform, ())}
+    # The shortest source, so the longest fuel: `premium_unleaded` is not the `unleaded` of a source in `premium_`.
+    return re.compile(rf"^(?P<source>.+?_)(?P<fuel>{'|'.join(sorted(keys))})(?P<kind>{_KINDS[platform]})$")
+
+
+_UNIQUE_IDS = {platform: _unique_id(platform) for platform in _FUEL_KEYS}
 
 
 @callback
 def async_fuel_price_entity(hass: HomeAssistant, picked: str | None, fuel_type: str, fixed: bool) -> str | None:
     """Entity ID of the sensor to read the fuel price from.
 
-    A Carburants France or Tankerkönig sensor picked for another fuel gives way to the same one (best price or station)
-    for the vehicle's fuel; any other sensor picked is kept. Without a sensor nor a fixed price: the fuel's best price
-    (Carburants France).
+    A Carburants France, Tankerkönig or Fuel Compare sensor picked for another fuel gives way to the same one (best
+    price or station) for the vehicle's fuel; any other sensor picked is kept. Without a sensor nor a fixed price: the fuel's
+    best price (Carburants France).
     """
     registry = er.async_get(hass)
     if picked is None:
-        if fixed or (fuel := _FUEL_KEYS[CARBURANTS_FRANCE].get(fuel_type)) is None:
+        if fixed or (fuels := _FUEL_KEYS[CARBURANTS_FRANCE].get(fuel_type)) is None:
             return None
         best = (
             entry.entity_id
             for entry in registry.entities.values()
-            if entry.platform == CARBURANTS_FRANCE and not entry.disabled and entry.unique_id.endswith(f"_{fuel}_best")
+            if entry.platform == CARBURANTS_FRANCE
+            and not entry.disabled
+            and entry.unique_id.endswith(f"_{fuels[0]}_best")
         )
         return min(best, default=None)
     entry = registry.async_get(picked)
     if (
         entry is None
-        or (fuel := _FUEL_KEYS.get(entry.platform, {}).get(fuel_type)) is None
+        or (fuels := _FUEL_KEYS.get(entry.platform, {}).get(fuel_type)) is None
         or not (match := _UNIQUE_IDS[entry.platform].match(entry.unique_id))
+        # A premium diesel is a diesel, picked on purpose.
+        or (fuel_type, match["fuel"]) == ("diesel", "premium_diesel")
     ):
         return picked
-    found = registry.async_get_entity_id("sensor", entry.platform, f"{match['source']}{fuel}{match['kind']}")
+    for fuel in fuels:
+        found = registry.async_get_entity_id("sensor", entry.platform, f"{match['source']}{fuel}{match['kind']}")
+        if found is not None and _is_followed(hass, registry.async_get(found)):
+            return found
     # A fuel that is not followed there, or a disabled sensor: the price picked is better than none.
-    if found is None or (other := registry.async_get(found)) is None or other.disabled:
-        return picked
-    return found
+    return picked
+
+
+@callback
+def _is_followed(hass: HomeAssistant, entry: er.RegistryEntry | None) -> bool:
+    """Whether a sensor has the price of a fuel. Fuel Compare has one for every fuel of a country, unavailable when the
+    station does not sell it (`restored`: not loaded yet, nothing is known)."""
+    if entry is None or entry.disabled:
+        return False
+    if entry.platform != FUEL_COMPARE or (state := hass.states.get(entry.entity_id)) is None:
+        return True
+    return state.state != STATE_UNAVAILABLE or bool(state.attributes.get(ATTR_RESTORED))
 
 
 class PriceHistory:
