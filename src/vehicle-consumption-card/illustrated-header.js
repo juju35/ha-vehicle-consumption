@@ -7,7 +7,7 @@
 import { vcCarImage } from "./catalogue.js";
 import { vcEsc, vcFinite } from "./core.js";
 
-export const VC_GRADE = { petrol: 'E10', diesel: 'B7', lpg: 'LPG', e85: 'E85' };
+export const VC_GRADE = { petrol: 'E10', e10: 'E10', sp95: 'E5', sp98: 'E5', diesel: 'B7', lpg: 'LPG', e85: 'E85' };
 
 // Night picture: forced by illustration_theme, else Home Assistant's dark theme alone (a light theme keeps the day
 // picture after sunset).

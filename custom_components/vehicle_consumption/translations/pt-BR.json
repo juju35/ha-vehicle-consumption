@@ -54,7 +54,7 @@
           "fuel_price": "Preço por litro, usado quando não há sensor de preço ou este está indisponível.",
           "electricity_price_entity": "Preço por kWh da sua tarifa.",
           "electricity_price": "Preço por kWh, usado quando não há sensor de preço ou este está indisponível.",
-          "fuel_type": "Dá o CO₂ de cada litro queimado: gasolina 2,31 kg, gasóleo 2,68 kg, GPL 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Dá o CO₂ de cada litro queimado: gasolina 2,31 kg, gasóleo 2,68 kg, GPL 1,66 kg, E85 1,61 kg. Também escolhe o preço deste combustível no Carburants France, se estiver instalado.",
           "co2_electricity": "Gramas de CO₂ por kWh carregado; 55 para a rede francesa, cerca de 380 para a alemã.",
           "units": "Unidades dos valores mostrados no cartão e das distâncias e volumes da viagem e do mês. Os sensores de consumo, custo e CO₂ por distância mantêm a sua unidade métrica (as suas estatísticas continuam válidas) e dão o valor imperial nos seus atributos. A capacidade do depósito, o preço fixo do combustível e o limiar de abastecimento são introduzidos nas unidades mostradas."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "Uma viagem termina quando o conta-quilómetros não se altera durante este tempo.",
           "refuel_threshold": "Uma subida de combustível de pelo menos este valor é um abastecimento; subidas menores são ignoradas.",
           "charge_threshold": "Uma subida da bateria de pelo menos este valor é um carregamento; subidas menores são ignoradas.",
-          "fuel_type": "Dá o CO₂ de cada litro queimado: gasolina 2,31 kg, gasóleo 2,68 kg, GPL 1,66 kg, E85 1,61 kg.",
+          "fuel_type": "Dá o CO₂ de cada litro queimado: gasolina 2,31 kg, gasóleo 2,68 kg, GPL 1,66 kg, E85 1,61 kg. Também escolhe o preço deste combustível no Carburants France, se estiver instalado.",
           "co2_electricity": "Gramas de CO₂ por kWh carregado; 55 para a rede francesa, cerca de 380 para a alemã.",
           "units": "Unidades dos valores mostrados no cartão e das distâncias e volumes da viagem e do mês. Os sensores de consumo, custo e CO₂ por distância mantêm a sua unidade métrica (as suas estatísticas continuam válidas) e dão o valor imperial nos seus atributos. A capacidade do depósito, o preço fixo do combustível e o limiar de abastecimento são introduzidos nas unidades mostradas."
         }
@@ -487,6 +487,9 @@
     "fuel_type": {
       "options": {
         "petrol": "Gasolina",
+        "e10": "Gasolina 95 E10",
+        "sp95": "Gasolina 95 E5",
+        "sp98": "Gasolina 98 E5",
         "diesel": "Gasóleo",
         "lpg": "GPL",
         "e85": "E85 (etanol)"
