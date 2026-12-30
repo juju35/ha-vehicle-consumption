@@ -13,6 +13,9 @@
 ### Performance
 - **Card**: the header is measured once for the same title and width, not at every new figure: a third less work for each update on a phone or a wall tablet
 
+### Performance
+- The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.
+
 ## 1.15.0 - 2026-12-30
 
 ### Features
