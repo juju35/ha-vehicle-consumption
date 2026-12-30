@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from homeassistant.components.recorder.statistics import async_import_statistics
@@ -14,7 +15,9 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 from custom_components.vehicle_consumption.const import (
+    CONF_BATTERY_CAPACITY,
     CONF_BATTERY_ENERGY,
+    CONF_BATTERY_LEVEL,
     CONF_DEVICE_ID,
     CONF_FUEL_PRICE,
     CONF_FUEL_PRICE_ENTITY,
@@ -28,7 +31,7 @@ from custom_components.vehicle_consumption.const import (
 )
 from custom_components.vehicle_consumption.tracker import HISTORY_IMPORT_VERSION
 
-from .conftest import FUEL, KM, KWH, LITERS, ODOMETER, setup_vehicle, state_of
+from .conftest import BATTERY_LEVEL, FUEL, KM, KWH, LITERS, ODOMETER, setup_vehicle, state_of
 from .test_history import _metadata
 
 EURO = {"unit_of_measurement": "€/L"}
@@ -209,3 +212,26 @@ async def test_plugin_hybrid_costs_stay(recorder_mock, hass: HomeAssistant, free
     attrs = await _reprice(hass, freezer, hass_storage, options)
     assert attrs["refuels"][0]["price"] == 1.7
     assert attrs["total"]["cost"] == 120
+
+
+async def test_electric_car_follows_no_fuel_price(hass: HomeAssistant) -> None:
+    _sensor(hass, "abc_gazole_best", 1.7)
+    options = {CONF_BATTERY_LEVEL: BATTERY_LEVEL, CONF_BATTERY_CAPACITY: 50.0, CONF_ODOMETER: ODOMETER}
+    entry = await setup_vehicle(hass, {**options, CONF_FUEL_TYPE: "diesel"})
+    assert entry.runtime_data.fuel_price_entity is None
+
+
+async def test_another_fuel_does_not_price_the_past(recorder_mock, hass: HomeAssistant, freezer, hass_storage) -> None:
+    """SP98 then E10, whose price is known from earlier: the refuels before it were not E10."""
+    former = datetime(2026, 12, 10, tzinfo=dt_util.UTC).isoformat()
+    options = {**SP98, CONF_FUEL_TYPE: "e10"}
+    attrs = await _reprice(hass, freezer, hass_storage, options, priced_type="sp98", priced_from=former)
+    assert {r["price"] for r in attrs["refuels"]} == {2.0}
+
+
+async def test_nothing_new_writes_nothing(recorder_mock, hass: HomeAssistant, freezer, hass_storage) -> None:
+    await _reprice(hass, freezer, hass_storage, SP98)
+    tracker = hass.config_entries.async_get_entry("car").runtime_data
+    with patch.object(tracker, "_changed") as changed:
+        assert not await tracker.async_reprice_fuel()
+    changed.assert_not_called()

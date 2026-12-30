@@ -84,7 +84,7 @@ from .const import (
     UNITS_IMPERIAL,
     UNITS_METRIC,
 )
-from .fuel_price import PriceHistory, async_fuel_price_entity, async_price_history
+from .fuel_price import PriceHistory, async_from_carburants_france, async_fuel_price_entity, async_price_history
 from .lease import Lease, to_miles
 
 _LOGGER = logging.getLogger(__name__)
@@ -394,11 +394,6 @@ class ConsumptionTracker:
         self.trip_gap = timedelta(minutes=float(options.get(CONF_TRIP_GAP, DEFAULT_TRIP_GAP)))
         # CO₂ factors: kg per litre of the fuel type, kg per kWh of the grid (option in g/kWh).
         self.fuel_type = str(options.get(CONF_FUEL_TYPE) or DEFAULT_FUEL_TYPE)
-        # The sensor picked, or the one of the vehicle's fuel (Carburants France).
-        self._picked_price_entity: str | None = options.get(CONF_FUEL_PRICE_ENTITY) or None
-        self.fuel_price_entity = async_fuel_price_entity(
-            hass, self._picked_price_entity, self.fuel_type, self.fixed_fuel_price is not None
-        )
         # The first fuel type with a grade the figures were priced with (stored); `petrol` (no grade) until then.
         self._priced_type = self.fuel_type
         # The first recorded price at the last pricing (stored); before it, the first price known stood in.
@@ -416,6 +411,13 @@ class ConsumptionTracker:
 
         self.tracks_fuel = CONF_FUEL_QUANTITY in self.sensors or CONF_FUEL_LEVEL in self.sensors
         self.tracks_energy = CONF_BATTERY_ENERGY in self.sensors or CONF_BATTERY_LEVEL in self.sensors
+        # The sensor picked, or the one of the vehicle's fuel (Carburants France); an electric car has none to look for.
+        self._picked_price_entity: str | None = options.get(CONF_FUEL_PRICE_ENTITY) or None
+        self.fuel_price_entity = self._picked_price_entity
+        if self.tracks_fuel:
+            self.fuel_price_entity = async_fuel_price_entity(
+                hass, self._picked_price_entity, self.fuel_type, self.fixed_fuel_price is not None
+            )
         # A level (%) only feeds the tracking without its quantity sensor: next to one, it is shown and nothing more
         # (reading it would apply the quantity's current state, not the one of this reading, wrong in a replay).
         self._shown_only = {
@@ -1012,17 +1014,30 @@ class ConsumptionTracker:
           before its former start had the first price known.
         What is older than the history, and what was logged by hand, stays.
         """
-        if self.fuel_price_entity is None or "recorder" not in self.hass.config.components:
+        entity_id = self.fuel_price_entity
+        if (
+            entity_id is None
+            or "recorder" not in self.hass.config.components
+            or not async_from_carburants_france(self.hass, entity_id)
+        ):
             return False
         chosen = self._priced_type == DEFAULT_FUEL_TYPE != self.fuel_type
-        prices = await async_price_history(self.hass, self.fuel_price_entity, _retention_cut())
-        now = dt_util.utcnow()
-        until = now if chosen and self.fuel_price_entity != self._picked_price_entity else self._priced_from
-        start = prices.start or now
-        updated = until is not None and start < until and self._reprice(prices, until)
-        self._priced_type = self.fuel_type
-        self._priced_from = min(start, self._priced_from or start)
-        self._changed()
+        everything = chosen and entity_id != self._picked_price_entity
+        # Another fuel from now on: the prices it had before are not the ones of the past refuels.
+        changed = not chosen and self._priced_type != self.fuel_type
+        former = None if everything else self._priced_from
+        cut = _retention_cut()
+        if former is not None and (changed or former <= cut):
+            prices = PriceHistory([])
+        else:
+            # Only what may be new is read: a year of hourly prices at the first pricing, then what is before its start.
+            prices = await async_price_history(self.hass, entity_id, cut, former)
+        until = dt_util.utcnow() if everything else former
+        updated = until is not None and prices.start is not None and self._reprice(prices, until)
+        start = prices.start or former or dt_util.utcnow()
+        if (self._priced_type, self._priced_from) != (self.fuel_type, start):
+            self._priced_type, self._priced_from = self.fuel_type, start
+            self._changed()
         return updated
 
     def _reprice(self, prices: PriceHistory, until: datetime) -> bool:
@@ -1037,27 +1052,28 @@ class ConsumptionTracker:
                 updated = True
         if self.tracks_energy:
             return updated
-        months: set[str] = set()
+        priced: set[str] = set()
+        by_month: dict[str, list[Totals]] = {}
         for trip in self.trips:
-            if trip.start < until and trip.totals.fuel and (price := prices.at(trip.start)) is not None:
+            if not trip.totals.fuel:
+                continue
+            key = dt_util.as_local(trip.start).strftime("%Y-%m")
+            by_month.setdefault(key, []).append(trip.totals)
+            if trip.start < until and (price := prices.at(trip.start)) is not None:
                 trip.totals.cost = trip.totals.fuel * price
-                months.add(dt_util.as_local(trip.start).strftime("%Y-%m"))
-        for key in months:
+                priced.add(key)
+        for key in priced:
             if (month := self.months.get(key)) is None:
                 continue
             # All the fuel of the month at the average price of its trips.
-            trips = [
-                t.totals
-                for t in self.trips
-                if t.totals.fuel and t.totals.cost is not None and dt_util.as_local(t.start).strftime("%Y-%m") == key
-            ]
+            trips = [totals for totals in by_month[key] if totals.cost is not None]
             cost = month.fuel * sum(t.cost or 0.0 for t in trips) / sum(t.fuel for t in trips)
             change, month.cost = cost - (month.cost or 0.0), cost
             self.total.add_cost(change)
             # The open trip's cost is the total minus its start: it stays as counted.
             if self.trip is not None:
                 self._trip_start.add_cost(change)
-        return updated or bool(months)
+        return updated or bool(priced)
 
     async def _async_history(self, start: datetime, end: datetime | None) -> _History:
         """The recorded states of the sources and prices in [start, end) (end None: now), hourly statistics before."""

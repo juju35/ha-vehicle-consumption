@@ -68,18 +68,35 @@ class PriceHistory:
         return self._prices[index - 1] if index else None
 
 
-async def async_price_history(hass: HomeAssistant, entity_id: str, start: datetime) -> PriceHistory:
-    """What the recorder kept of a price sensor since `start`: its states, the hourly statistics before them."""
+@callback
+def async_from_carburants_france(hass: HomeAssistant, entity_id: str) -> bool:
+    entry = er.async_get(hass).async_get(entity_id)
+    return entry is not None and entry.platform == PLATFORM
+
+
+async def async_price_history(
+    hass: HomeAssistant, entity_id: str, start: datetime, end: datetime | None = None
+) -> PriceHistory:
+    """What the recorder kept of a price sensor in [start, end) (None: now): its states, the hourly statistics before
+    them."""
     from homeassistant.components.recorder import get_instance, history, statistics  # noqa: PLC0415
 
     recorder = get_instance(hass)
     states = await recorder.async_add_executor_job(
-        partial(history.get_significant_states, hass, start, None, [entity_id], significant_changes_only=False)
+        partial(
+            history.get_significant_states,
+            hass,
+            start,
+            end,
+            [entity_id],
+            significant_changes_only=False,
+            no_attributes=True,
+        )
     )
     prices = [
         (state.last_updated, price) for state in states.get(entity_id, []) if (price := _price(state.state)) is not None
     ]
-    first = min((when for when, _ in prices), default=dt_util.utcnow())
+    first = min((when for when, _ in prices), default=end or dt_util.utcnow())
     rows = await recorder.async_add_executor_job(
         statistics.statistics_during_period, hass, start, first, {entity_id}, "hour", None, {"mean"}
     )
