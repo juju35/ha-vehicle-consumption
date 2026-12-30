@@ -63,8 +63,8 @@ def async_fuel_price_entity(hass: HomeAssistant, picked: str | None, fuel_type: 
     """Entity ID of the sensor to read the fuel price from.
 
     A Carburants France, Tankerkönig or Fuel Compare sensor picked for another fuel gives way to the same one (best
-    price or station) for the vehicle's fuel; any other sensor picked is kept. Without a sensor nor a fixed price: the fuel's
-    best price (Carburants France).
+    price or station) for the vehicle's fuel; any other sensor picked is kept. Without a sensor nor a fixed price: the
+    fuel's best price (Carburants France).
     """
     registry = er.async_get(hass)
     if picked is None:
