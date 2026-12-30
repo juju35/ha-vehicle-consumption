@@ -4,6 +4,7 @@
 
 ### Features
 - **Fuel type**: petrol now comes in grades, SP95-E10, SP95 and SP98, next to diesel, LPG and E85. The fuel type also picks the price: with [Carburants France](https://github.com/juju35/ha-carburants-france), the sensor of the vehicle's fuel is used, at the same station (or the best price) as the sensor chosen, or the best price when no price is set. Vehicles left on "Petrol" keep the price sensor they have.
+- **Past refuels**: the first time the exact fuel is chosen, the refuels already listed take the price of that fuel on their date, and the costs of the trips, the months and the total follow, as far back as the price was recorded.
 
 ### Performance
 - The card shows faster the first time after an update, away from home above all: Home Assistant now sends the files of the integration compressed, 50 KB instead of 150 KB

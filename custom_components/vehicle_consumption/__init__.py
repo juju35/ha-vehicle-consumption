@@ -240,6 +240,7 @@ async def _async_import(hass: HomeAssistant, tracker: ConsumptionTracker) -> Non
             await tracker.async_backfill_history()
         else:
             await tracker.async_import_history()
+        await tracker.async_reprice_fuel()
     except Exception:  # noqa: BLE001 - the history is a bonus, never a reason to stop tracking
         _LOGGER.exception("Could not import the history of %s", tracker.name)
 

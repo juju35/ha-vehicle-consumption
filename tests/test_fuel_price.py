@@ -2,23 +2,33 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 import pytest
+from homeassistant.components.recorder.statistics import async_import_statistics
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 from custom_components.vehicle_consumption.const import (
+    CONF_DEVICE_ID,
     CONF_FUEL_PRICE,
     CONF_FUEL_PRICE_ENTITY,
     CONF_FUEL_QUANTITY,
     CONF_FUEL_TYPE,
+    CONF_NAME,
     CONF_ODOMETER,
+    DOMAIN,
     FUEL_CO2,
     FUEL_TYPES,
 )
+from custom_components.vehicle_consumption.tracker import HISTORY_IMPORT_VERSION
 
-from .conftest import FUEL, ODOMETER, setup_vehicle, state_of
+from .conftest import FUEL, KM, LITERS, ODOMETER, setup_vehicle, state_of
+from .test_history import _metadata
 
 EURO = {"unit_of_measurement": "€/L"}
 PRICES = {
@@ -85,3 +95,94 @@ async def test_disabled_sensor_is_not_used(hass: HomeAssistant) -> None:
     disabled = _sensor(hass, "abc_e10_best", 1.81)
     er.async_get(hass).async_update_entity(disabled, disabled_by=er.RegistryEntryDisabler.USER)
     assert await _price(hass, {CONF_FUEL_PRICE_ENTITY: picked, CONF_FUEL_TYPE: "e10"}) == 1.93
+
+
+NOW = datetime(2026, 12, 20, 12, 0, tzinfo=dt_util.UTC)
+
+
+async def _reprice(hass: HomeAssistant, freezer, hass_storage, options: dict[str, Any], **stored: Any) -> dict:
+    """A car tracked for weeks at the SP98 price, loaded with `options`; prices known from 1 December."""
+    freezer.move_to(NOW)
+    for fuel, first, then in (("sp98", 2.0, 1.9), ("e10", 1.8, 1.7)):
+        picked = _sensor(hass, f"abc_{fuel}_best", then)
+        for day, price in ((1, first), (10, then)):
+            end = 10 if day == 1 else 20
+            async_import_statistics(
+                hass,
+                _metadata(picked, "€/L", mean=True),
+                [
+                    {"start": datetime(2026, 12, d, h, tzinfo=dt_util.UTC), "mean": price, "min": price, "max": price}
+                    for d in range(day, end)
+                    for h in range(24)
+                ],
+            )
+    await async_wait_recording_done(hass)
+
+    def refuel(month: int, day: int, source: str = "auto") -> dict[str, Any]:
+        time = datetime(2026, month, day, 9, 30, tzinfo=dt_util.UTC).isoformat()
+        return {"time": time, "amount": 10, "price": 2.0, "cost": 20.0, "odometer": 9000, "source": source}
+
+    since = datetime(2026, 11, 1, 12, tzinfo=dt_util.UTC).isoformat()
+    trip = datetime(2026, 12, 5, 9, tzinfo=dt_util.UTC).isoformat()
+    hass_storage["vehicle_consumption.car"] = {
+        "version": 1,
+        "key": "vehicle_consumption.car",
+        "data": {
+            "since": since,
+            "history_from": since,
+            "history_imported": HISTORY_IMPORT_VERSION,
+            "odometer": 10000,
+            "total": {"distance": 1000, "fuel": 60, "cost": 120},
+            "months": {
+                "2026-11": {"distance": 500, "fuel": 30, "cost": 60},
+                "2026-12": {"distance": 500, "fuel": 30, "cost": 60},
+            },
+            "trips": [{"start": trip, "end": trip, "distance": 100, "fuel": 5, "cost": 10}],
+            "fuel": {"ref": 40, "events": [refuel(12, 15), refuel(12, 6, "manual"), refuel(12, 5), refuel(11, 5)]},
+            **stored,
+        },
+    }
+    hass.states.async_set(ODOMETER, "10000", KM)
+    hass.states.async_set(FUEL, "40", LITERS)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id="car",
+        title="My car",
+        data={CONF_DEVICE_ID: "x", CONF_NAME: "My car"},
+        options={CONF_ODOMETER: ODOMETER, CONF_FUEL_QUANTITY: FUEL, **options},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    return state_of(hass, "consumption").attributes
+
+
+SP98 = {CONF_FUEL_PRICE_ENTITY: "sensor.abc_sp98_best"}
+
+
+async def test_refuels_take_the_price_of_their_date(recorder_mock, hass: HomeAssistant, freezer, hass_storage) -> None:
+    """The fuel is chosen: past refuels at its price on their date, not before the first price, nor by hand."""
+    attrs = await _reprice(hass, freezer, hass_storage, {**SP98, CONF_FUEL_TYPE: "e10"})
+    assert [(r["price"], r["cost"]) for r in attrs["refuels"]] == [(1.7, 17), (2.0, 20), (1.8, 18), (2.0, 20)]
+    # E10 is 0.20 €/L cheaper all through December: 30 L; November has no price.
+    assert [m["cost"] for m in attrs["months"]] == [60, 54]
+    assert attrs["total"]["cost"] == 114
+    assert attrs["trips"][0]["cost"] == 9
+
+    # Once: a reload changes nothing more.
+    assert await hass.config_entries.async_reload("car")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert state_of(hass, "consumption").attributes["total"]["cost"] == 114
+
+
+@pytest.mark.parametrize(
+    ("fuel_type", "stored"),
+    [("petrol", {}), ("sp98", {}), ("e10", {"priced_type": "sp98"})],
+)
+async def test_past_prices_stay(
+    recorder_mock, hass: HomeAssistant, freezer, hass_storage, fuel_type: str, stored: dict[str, Any]
+) -> None:
+    """No grade, the sensor's own fuel, or another fuel from now on."""
+    attrs = await _reprice(hass, freezer, hass_storage, {**SP98, CONF_FUEL_TYPE: fuel_type}, **stored)
+    assert {r["price"] for r in attrs["refuels"]} == {2.0}
+    assert attrs["total"]["cost"] == 120

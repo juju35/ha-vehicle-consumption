@@ -7,9 +7,14 @@ A station or a best price has one sensor per fuel, told apart by the fuel in the
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
+from datetime import datetime
+from functools import partial
+from typing import Any
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 PLATFORM = "carburants_france"
 # Fuel type of the vehicle -> fuel key of Carburants France. `petrol` says no grade: it matches none.
@@ -42,3 +47,47 @@ def async_fuel_price_entity(hass: HomeAssistant, picked: str | None, fuel_type: 
     if found is None or (other := registry.async_get(found)) is None or other.disabled:
         return picked
     return found
+
+
+class PriceHistory:
+    """The recorded prices of a sensor, oldest first: the price at any date since the first one known."""
+
+    def __init__(self, prices: list[tuple[datetime, float]]) -> None:
+        prices.sort()
+        self._times = [when for when, _ in prices]
+        self._prices = [price for _, price in prices]
+
+    def at(self, when: datetime) -> float | None:
+        """The price at `when`; None before the first one recorded."""
+        index = bisect_right(self._times, when)
+        return self._prices[index - 1] if index else None
+
+
+async def async_price_history(hass: HomeAssistant, entity_id: str, start: datetime) -> PriceHistory:
+    """What the recorder kept of a price sensor since `start`: its states, the hourly statistics before them."""
+    from homeassistant.components.recorder import get_instance, history, statistics  # noqa: PLC0415
+
+    recorder = get_instance(hass)
+    states = await recorder.async_add_executor_job(
+        partial(history.get_significant_states, hass, start, None, [entity_id], significant_changes_only=False)
+    )
+    prices = [
+        (state.last_updated, price) for state in states.get(entity_id, []) if (price := _price(state.state)) is not None
+    ]
+    first = min((when for when, _ in prices), default=dt_util.utcnow())
+    rows = await recorder.async_add_executor_job(
+        statistics.statistics_during_period, hass, start, first, {entity_id}, "hour", None, {"mean"}
+    )
+    for row in rows.get(entity_id, []):
+        when, price = dt_util.utc_from_timestamp(row["start"]), _price(row.get("mean"))
+        if price is not None and when < first:
+            prices.append((when, round(price, 3)))
+    return PriceHistory(prices)
+
+
+def _price(value: Any) -> float | None:
+    try:
+        price = float(value)
+    except (TypeError, ValueError):
+        return None
+    return price if 0 <= price < float("inf") else None

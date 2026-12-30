@@ -84,7 +84,7 @@ from .const import (
     UNITS_IMPERIAL,
     UNITS_METRIC,
 )
-from .fuel_price import async_fuel_price_entity
+from .fuel_price import async_fuel_price_entity, async_price_history
 from .lease import Lease, to_miles
 
 _LOGGER = logging.getLogger(__name__)
@@ -395,9 +395,12 @@ class ConsumptionTracker:
         # CO₂ factors: kg per litre of the fuel type, kg per kWh of the grid (option in g/kWh).
         self.fuel_type = str(options.get(CONF_FUEL_TYPE) or DEFAULT_FUEL_TYPE)
         # The sensor picked, or the one of the vehicle's fuel (Carburants France).
+        self._picked_price_entity: str | None = options.get(CONF_FUEL_PRICE_ENTITY) or None
         self.fuel_price_entity = async_fuel_price_entity(
-            hass, options.get(CONF_FUEL_PRICE_ENTITY) or None, self.fuel_type, self.fixed_fuel_price is not None
+            hass, self._picked_price_entity, self.fuel_type, self.fixed_fuel_price is not None
         )
+        # The first fuel type with a grade the figures were priced with (stored); `petrol` (no grade) until then.
+        self._priced_type = self.fuel_type
         grid = _positive(options.get(CONF_CO2_ELECTRICITY))
         self.co2 = (
             FUEL_CO2.get(self.fuel_type, FUEL_CO2[DEFAULT_FUEL_TYPE]),
@@ -998,6 +1001,62 @@ class ConsumptionTracker:
         _LOGGER.debug("%s: history before %s %s", self.name, end, "added" if added else "not available")
         return added
 
+    async def async_reprice_fuel(self) -> bool:
+        """Price what was tracked before the vehicle's fuel was known at the prices of that fuel, at their dates.
+
+        Once, when a fuel type is first chosen over plain `petrol`: until then the price was the one of the sensor
+        picked, whatever its fuel. A later change is another fuel in the tank from now on: the past stays. So does
+        what is older than the first price recorded, and what was logged by hand.
+        """
+        if self._priced_type != DEFAULT_FUEL_TYPE or self.fuel_type == DEFAULT_FUEL_TYPE:
+            return False
+        entity_id, picked = self.fuel_price_entity, self._picked_price_entity
+        changed = entity_id is not None and entity_id != picked
+        if changed and "recorder" not in self.hass.config.components:
+            return False
+        if entity_id is not None and changed:
+            start = min(self.since, _retention_cut())
+            new = await async_price_history(self.hass, entity_id, start)
+            old = await async_price_history(self.hass, picked, start) if picked else None
+
+            def difference(when: datetime) -> float | None:
+                """How much more a litre cost than what was counted (nothing was, without a sensor picked)."""
+                if (price := new.at(when)) is None:
+                    return None
+                if old is None:
+                    return price
+                return None if (before := old.at(when)) is None else price - before
+
+            for refuel in self._levels[FUEL].events:
+                if refuel.source == SOURCE_AUTO and (price := new.at(refuel.time)) is not None:
+                    refuel.price, refuel.cost = price, refuel.amount * price
+            for trip in self.trips:
+                if trip.totals.fuel and (delta := difference(trip.end or trip.start)) is not None:
+                    trip.totals.add_cost(trip.totals.fuel * delta)
+            self._reprice_months(difference)
+        self._priced_type = self.fuel_type
+        self._changed()
+        return changed
+
+    def _reprice_months(self, difference: Callable[[datetime], float | None]) -> None:
+        """The months and the total, from the average price difference over the days of each month tracked."""
+        now = dt_util.utcnow()
+        days: dict[str, list[float | None]] = {}
+        day = self.since
+        while day <= now:
+            days.setdefault(dt_util.as_local(day).strftime("%Y-%m"), []).append(difference(day))
+            day += timedelta(days=1)
+        for key, month in self.months.items():
+            deltas = days.get(key) or [difference(now)]
+            if not month.fuel or all(delta is None for delta in deltas):
+                continue
+            cost = month.fuel * sum(delta or 0.0 for delta in deltas) / len(deltas)
+            month.add_cost(cost)
+            self.total.add_cost(cost)
+            # The open trip's cost is the total minus its start: it stays as counted.
+            if self.trip is not None:
+                self._trip_start.add_cost(cost)
+
     async def _async_history(self, start: datetime, end: datetime | None) -> _History:
         """The recorded states of the sources and prices in [start, end) (end None: now), hourly statistics before."""
         from homeassistant.components.recorder import get_instance, history, statistics  # noqa: PLC0415
@@ -1517,6 +1576,8 @@ class ConsumptionTracker:
             isinstance(imported, int) and not isinstance(imported, bool) and imported >= HISTORY_IMPORT_VERSION
         )
         self.history_from = _time(data.get("history_from"))
+        # Stores before 1.15.0: the fuel type did not choose the price.
+        self._priced_type = str(data.get("priced_type") or DEFAULT_FUEL_TYPE)
         # Stores before 1.4.0: the trips already listed were announced when they closed.
         self._announced = (
             _time(data.get("trip_announced"))
@@ -1559,6 +1620,7 @@ class ConsumptionTracker:
             "charger": self._charger.dump(),
             "history_imported": HISTORY_IMPORT_VERSION if self.history_imported else 0,
             "history_from": _iso(self.history_from),
+            "priced_type": self._priced_type,
             "trip_announced": _iso(self._announced),
             "prices": dict(self._known_prices),
             "service": dict(self.service) if self.service else None,
