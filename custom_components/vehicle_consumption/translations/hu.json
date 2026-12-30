@@ -54,7 +54,7 @@
           "fuel_price": "Literenkénti ár, amelyet akkor használunk, ha nincs árérzékelő, vagy az nem érhető el.",
           "electricity_price_entity": "A tarifád kWh-nkénti ára.",
           "electricity_price": "kWh-nkénti ár, amelyet akkor használunk, ha nincs árérzékelő, vagy az nem érhető el.",
-          "fuel_type": "Megadja minden elégetett liter CO₂-ját: benzin 2,31 kg, dízel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Az üzemanyag árát is kiválasztja a Carburants France integrációból, ha telepítve van.",
+          "fuel_type": "Megadja minden elégetett liter CO₂-ját: benzin 2,31 kg, dízel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Az üzemanyag árát is kiválasztja a Carburants France vagy a Tankerkönig integrációból, ha telepítve van.",
           "co2_electricity": "Gramm CO₂ töltött kWh-ként; 55 a francia hálózatnál, körülbelül 380 a németnél.",
           "units": "A kártyán mutatott értékek, valamint az út és a hónap távolságainak és mennyiségeinek mértékegységei. A fogyasztás, a költség és a távolságonkénti CO₂ érzékelői megtartják metrikus mértékegységüket (statisztikáik érvényesek maradnak), és attribútumaikban adják meg az angolszász értéket. A tank űrtartalmát, a fix üzemanyagárat és a tankolási küszöböt a mutatott mértékegységekben kell megadni."
         }
@@ -120,7 +120,7 @@
           "trip_gap": "Egy út akkor ér véget, ha a kilométer-számláló ennyi ideig nem változik.",
           "refuel_threshold": "Az üzemanyag legalább ekkora növekedése tankolásnak számít; a kisebb növekedéseket figyelmen kívül hagyjuk.",
           "charge_threshold": "Az akkumulátor legalább ekkora növekedése töltésnek számít; a kisebb növekedéseket figyelmen kívül hagyjuk.",
-          "fuel_type": "Megadja minden elégetett liter CO₂-ját: benzin 2,31 kg, dízel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Az üzemanyag árát is kiválasztja a Carburants France integrációból, ha telepítve van.",
+          "fuel_type": "Megadja minden elégetett liter CO₂-ját: benzin 2,31 kg, dízel 2,68 kg, LPG 1,66 kg, E85 1,61 kg. Az üzemanyag árát is kiválasztja a Carburants France vagy a Tankerkönig integrációból, ha telepítve van.",
           "co2_electricity": "Gramm CO₂ töltött kWh-ként; 55 a francia hálózatnál, körülbelül 380 a németnél.",
           "units": "A kártyán mutatott értékek, valamint az út és a hónap távolságainak és mennyiségeinek mértékegységei. A fogyasztás, a költség és a távolságonkénti CO₂ érzékelői megtartják metrikus mértékegységüket (statisztikáik érvényesek maradnak), és attribútumaikban adják meg az angolszász értéket. A tank űrtartalmát, a fix üzemanyagárat és a tankolási küszöböt a mutatott mértékegységekben kell megadni."
         }

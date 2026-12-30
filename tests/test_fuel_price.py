@@ -1,4 +1,4 @@
-"""The price sensor picked from the vehicle's fuel type (Carburants France)."""
+"""The price sensor picked from the vehicle's fuel type (Carburants France, Tankerkönig)."""
 
 from __future__ import annotations
 
@@ -94,6 +94,43 @@ async def test_other_sensors_are_kept(hass: HomeAssistant) -> None:
     assert await _price(hass, {CONF_FUEL_PRICE_ENTITY: picked, CONF_FUEL_TYPE: "e10"}) == 1.99
 
 
+STATION = "24a381e3-0d72-416d-bfd8-b2f65f6e5802"
+OTHER_STATION = "474e5046-deaf-4f9b-9a32-9797b778f047"
+
+
+@pytest.mark.parametrize(
+    ("picked", "fuel_type", "price"),
+    [
+        (f"{STATION}_diesel", "e10", 1.79),
+        (f"{STATION}_diesel", "sp95", 1.85),
+        (f"{STATION}_e5", "diesel", 1.68),
+        (f"{STATION}_e10", "e10", 1.79),
+        # No grade given, or a fuel Tankerkönig does not follow: the sensor picked
+        (f"{STATION}_e5", "petrol", 1.85),
+        (f"{STATION}_e5", "sp98", 1.85),
+        (f"{STATION}_e5", "lpg", 1.85),
+        # A fuel this station does not sell: not the one of another station
+        (f"{OTHER_STATION}_e10", "diesel", 1.75),
+        # No sensor picked: none is chosen among the stations
+        (None, "diesel", None),
+    ],
+)
+async def test_tankerkoenig_follows_fuel_type(
+    hass: HomeAssistant, picked: str | None, fuel_type: str, price: float | None
+) -> None:
+    sensors = {
+        unique_id: _sensor(hass, unique_id, value, "tankerkoenig")
+        for unique_id, value in {
+            f"{STATION}_e10": 1.79,
+            f"{STATION}_e5": 1.85,
+            f"{STATION}_diesel": 1.68,
+            f"{OTHER_STATION}_e10": 1.75,
+        }.items()
+    }
+    options = {CONF_FUEL_TYPE: fuel_type} | ({CONF_FUEL_PRICE_ENTITY: sensors[picked]} if picked else {})
+    assert await _price(hass, options) == price
+
+
 async def test_disabled_sensor_is_not_used(hass: HomeAssistant) -> None:
     picked = _sensor(hass, "abc_sp98_best", 1.93)
     disabled = _sensor(hass, "abc_e10_best", 1.81)
@@ -104,11 +141,19 @@ async def test_disabled_sensor_is_not_used(hass: HomeAssistant) -> None:
 NOW = datetime(2026, 12, 20, 12, 0, tzinfo=dt_util.UTC)
 
 
-async def _reprice(hass: HomeAssistant, freezer, hass_storage, options: dict[str, Any], **stored: Any) -> dict:
-    """A car tracked for weeks at the SP98 price, loaded with `options`; prices known from 1 December."""
+async def _reprice(
+    hass: HomeAssistant,
+    freezer,
+    hass_storage,
+    options: dict[str, Any],
+    sensors: tuple[str, str, str] = ("carburants_france", "abc_sp98_best", "abc_e10_best"),
+    **stored: Any,
+) -> dict:
+    """A car tracked for weeks at the price of the first sensor, loaded with `options`; prices known from 1 December."""
     freezer.move_to(NOW)
-    for fuel, first, then in (("sp98", 2.0, 1.9), ("e10", 1.8, 1.7)):
-        picked = _sensor(hass, f"abc_{fuel}_best", then)
+    platform, *unique_ids = sensors
+    for unique_id, first, then in zip(unique_ids, (2.0, 1.8), (1.9, 1.7), strict=True):
+        picked = _sensor(hass, unique_id, then, platform)
         for day, price in ((1, first), (10, then)):
             end = 10 if day == 1 else 20
             async_import_statistics(
@@ -177,6 +222,14 @@ async def test_refuels_take_the_price_of_their_date(recorder_mock, hass: HomeAss
     assert await hass.config_entries.async_reload("car")
     await hass.async_block_till_done(wait_background_tasks=True)
     assert state_of(hass, "consumption").attributes["total"]["cost"] == 114
+
+
+async def test_tankerkoenig_prices_the_past(recorder_mock, hass: HomeAssistant, freezer, hass_storage) -> None:
+    options = {CONF_FUEL_PRICE_ENTITY: "sensor.station_e5", CONF_FUEL_TYPE: "e10"}
+    sensors = ("tankerkoenig", "station_e5", "station_e10")
+    attrs = await _reprice(hass, freezer, hass_storage, options, sensors)
+    assert [r["price"] for r in attrs["refuels"]] == [1.7, 2.0, 1.8, 2.0]
+    assert attrs["total"]["cost"] == 114
 
 
 @pytest.mark.parametrize(
