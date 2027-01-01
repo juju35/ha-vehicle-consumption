@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Находится автоматически; оставьте пустым, чтобы использовать первый автомобиль',
   ed_title: 'Заголовок',
   ed_show_title: 'Показывать заголовок',
+  ed_animations: 'Анимации',
   ed_illustration: 'Иллюстрированный заголовок',
   ed_illustration_theme: 'Изображение заголовка',
   theme_auto: 'Автоматически (по теме)',

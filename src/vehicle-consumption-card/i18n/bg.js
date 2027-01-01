@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Намира се автоматично; оставете празно, за да се използва първото превозно средство',
   ed_title: 'Заглавие',
   ed_show_title: 'Показване на заглавието',
+  ed_animations: 'Анимации',
   ed_illustration: 'Илюстрирано заглавие',
   ed_illustration_theme: 'Изображение в заглавието',
   theme_auto: 'Автоматично (следва темата)',

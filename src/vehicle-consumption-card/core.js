@@ -8,7 +8,7 @@
  */
 import { VC_I18N } from "./i18n/strings.js";
 
-export var VEHICLE_CONSUMPTION_CARD_VERSION = '1.16.0';
+export var VEHICLE_CONSUMPTION_CARD_VERSION = '1.17.0';
 
 
 export const vcLang = (hass, config) => {
@@ -29,6 +29,7 @@ export const VC_DEFAULTS = {
   show_title: true,
   // The illustrated header (fuel pump or charging station on a road), its picture following the sun.
   illustration: true,
+  animations: true,
   illustration_theme: 'auto',
   chart: true,
   chart_metric: 'consumption',

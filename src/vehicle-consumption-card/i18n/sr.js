@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Проналази се аутоматски; оставите празно да би се користило прво возило',
   ed_title: 'Наслов',
   ed_show_title: 'Прикажи наслов',
+  ed_animations: 'Анимације',
   ed_illustration: 'Илустровано заглавље',
   ed_illustration_theme: 'Слика заглавља',
   theme_auto: 'Аутоматски (прати тему)',

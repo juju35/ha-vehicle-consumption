@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Знаходиться автоматично; залиште порожнім, щоб використати перший автомобіль',
   ed_title: 'Заголовок',
   ed_show_title: 'Показувати заголовок',
+  ed_animations: 'Анімації',
   ed_illustration: 'Ілюстрований заголовок',
   ed_illustration_theme: 'Зображення заголовка',
   theme_auto: 'Автоматично (за темою)',

@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Wyszukiwany automatycznie; pozostaw puste, aby użyć pierwszego pojazdu',
   ed_title: 'Tytuł',
   ed_show_title: 'Pokaż tytuł',
+  ed_animations: 'Animacje',
   ed_illustration: 'Ilustrowany nagłówek',
   ed_illustration_theme: 'Obraz nagłówka',
   theme_auto: 'Automatycznie (zgodnie z motywem)',

@@ -345,6 +345,7 @@ entity: sensor.my_car_consumption
 | `title` | both | Vehicle name | Card title |
 | `show_title` | both | `true` | Show the title in the header (e.g. `false` under a section heading of your own) |
 | `illustration` | both | `true` | Illustrated header: a fuel pump (fuel, plug-in hybrid) or a charging station (electric) on a road, with the tracking beside it. `false` for the classic header |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | Day or night picture: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `model` | both | — | The vehicle of the header: a [car of the catalogue](#a-car-of-the-catalogue) |
 | `paint` | both | the drawing's own | The paint of that car: a hex colour (`"#335688"`) |

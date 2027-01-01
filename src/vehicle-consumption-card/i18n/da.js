@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Findes automatisk; lad feltet stå tomt for at bruge det første køretøj',
   ed_title: 'Titel',
   ed_show_title: 'Vis titel',
+  ed_animations: 'Animationer',
   ed_illustration: 'Illustreret overskrift',
   ed_illustration_theme: 'Overskriftsbillede',
   theme_auto: 'Automatisk (følger temaet)',
