@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Automatisch gevonden; laat leeg om het eerste voertuig te gebruiken',
   ed_title: 'Titel',
   ed_show_title: 'Titel tonen',
+  ed_animations: 'Animaties',
   ed_illustration: 'Geïllustreerde koptekst',
   ed_illustration_theme: 'Afbeelding koptekst',
   theme_auto: 'Automatisch (volgt het thema)',

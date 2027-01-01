@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Automatikusan megtalálva; hagyd üresen az első jármű használatához',
   ed_title: 'Cím',
   ed_show_title: 'Cím megjelenítése',
+  ed_animations: 'Animációk',
   ed_illustration: 'Illusztrált fejléc',
   ed_illustration_theme: 'Fejléckép',
   theme_auto: 'Automatikus (a témát követi)',

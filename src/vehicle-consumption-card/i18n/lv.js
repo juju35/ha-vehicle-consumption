@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Atrasts automātiski; atstājiet tukšu, lai izmantotu pirmo transportlīdzekli',
   ed_title: 'Virsraksts',
   ed_show_title: 'Rādīt virsrakstu',
+  ed_animations: 'Animācijas',
   ed_illustration: 'Ilustrēta galvene',
   ed_illustration_theme: 'Galvenes attēls',
   theme_auto: 'Automātiski (atbilstoši tēmai)',

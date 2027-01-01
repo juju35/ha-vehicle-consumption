@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Nájdené automaticky; nechajte prázdne, ak chcete použiť prvé vozidlo',
   ed_title: 'Názov',
   ed_show_title: 'Zobraziť názov',
+  ed_animations: 'Animácie',
   ed_illustration: 'Ilustrovaná hlavička',
   ed_illustration_theme: 'Obrázok hlavičky',
   theme_auto: 'Automaticky (podľa témy)',

@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Găsit automat; lasă gol pentru a folosi primul vehicul',
   ed_title: 'Titlu',
   ed_show_title: 'Afișează titlul',
+  ed_animations: 'Animații',
   ed_illustration: 'Antet ilustrat',
   ed_illustration_theme: 'Imaginea antetului',
   theme_auto: 'Automat (urmează tema)',

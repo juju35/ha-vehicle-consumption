@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Βρίσκεται αυτόματα· αφήστε κενό για να χρησιμοποιηθεί το πρώτο όχημα',
   ed_title: 'Τίτλος',
   ed_show_title: 'Εμφάνιση τίτλου',
+  ed_animations: 'Κινούμενα σχέδια',
   ed_illustration: 'Εικονογραφημένη κεφαλίδα',
   ed_illustration_theme: 'Εικόνα κεφαλίδας',
   theme_auto: 'Αυτόματο (ακολουθεί το θέμα)',

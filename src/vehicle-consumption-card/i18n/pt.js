@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Encontrado automaticamente; deixe vazio para usar o primeiro veículo',
   ed_title: 'Título',
   ed_show_title: 'Mostrar o título',
+  ed_animations: 'Animações',
   ed_illustration: 'Cabeçalho ilustrado',
   ed_illustration_theme: 'Imagem do cabeçalho',
   theme_auto: 'Automático (segue o tema)',

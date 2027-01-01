@@ -48,6 +48,7 @@ export default {
   ed_entity_helper: 'Hittas automatiskt; lämna tomt för att använda det första fordonet',
   ed_title: 'Titel',
   ed_show_title: 'Visa rubrik',
+  ed_animations: 'Animationer',
   ed_illustration: 'Illustrerad rubrik',
   ed_illustration_theme: 'Rubrikbild',
   theme_auto: 'Automatiskt (följer temat)',

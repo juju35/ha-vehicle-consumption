@@ -58,6 +58,7 @@ export class VehicleConsumptionCardEditor extends HTMLElement {
       { name: 'title', selector: { text: {} } },
       { name: 'show_title', selector: { boolean: {} } },
       { name: 'illustration', selector: { boolean: {} } },
+      { name: 'animations', selector: { boolean: {} } },
       // The picture's day / night only matters with the picture.
       ...(c.illustration === false
         ? []
