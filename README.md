@@ -74,7 +74,7 @@ The **fuel price** comes from any sensor. With these integrations, it also follo
 
 | Fuel prices | Integration | Fuels |
 |---|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/images/carburants-france.png" alt="" width="16"> Carburants France | [ha-carburants-france](https://github.com/juju35/ha-carburants-france) (Marketplace) | SP95-E10, SP95, SP98, diesel, LPG, E85 |
+| <img src="https://raw.githubusercontent.com/juju35/ha-carburants-france/main/custom_components/carburants_france/brand/icon.png" alt="" width="16"> Carburants France | [ha-carburants-france](https://github.com/juju35/ha-carburants-france) (Marketplace) | SP95-E10, SP95, SP98, diesel, LPG, E85 |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/images/tankerkoenig.png" alt="" width="16"> Tankerkönig (Germany) | [Tankerkönig](https://www.home-assistant.io/integrations/tankerkoenig/) (official) | E10, E5 (`sp95`), diesel |
 | <img src="https://raw.githubusercontent.com/juju35/ha-vehicle-consumption/main/images/fuel-compare.png" alt="" width="16"> Fuel Compare (about forty sources, from the United Kingdom to Australia) | [Fuel Compare](https://github.com/italo-lombardi/Home-Assistant-FuelCompare) (Marketplace) | E10 (else unleaded), unleaded (`sp95`), premium unleaded (`sp98`), diesel, LPG, E85 |
 
